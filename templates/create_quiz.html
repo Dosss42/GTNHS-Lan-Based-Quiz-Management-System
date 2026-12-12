@@ -3,64 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GTNHS Smart Quiz System</title>
+    <meta name="theme-color" content="#143D33">
+    <title>Create Quiz - GTNHS Smart Quiz System</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/gtnhs-logo-64.png') }}">
+    <link rel="preload" href="{{ url_for('static', filename='fonts/plus-jakarta-sans/plus-jakarta-sans-latin-wght.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='create_quiz.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='sweetalert2.min.css') }}">
-
-    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/Gtnhs logo.png') }}">
-
     <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
-    
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app-shell.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='create_quiz.css') }}">
 </head>
-<body>
+<body class="app-page create-quiz-page">
 
     <script src="{{ url_for('static', filename='js/sweetalert2.all.min.js') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
-    <div class="header">GENERAL TINIO NATIONAL HIGH SCHOOL SMART QUIZ SYSTEM</div>
+    <header class="header">
+        <div class="header-title">
+            <span class="header-eyebrow">General Tinio National High School</span>
+            <h1 class="header-page">Create quiz</h1>
+        </div>
+        <span class="header-chip"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Teacher</span>
+    </header>
 
-    <div class="container">
-        <div class="sidebar">
-            <div class="logo-section">
-                <div class="logo-icon">QZ</div>
-                <div class="logo-text">SMART QUIZ</div>
-            </div>
-
-        <form action="/menu_action" method="POST" id="menuForm">
-            <button type="submit" name="menu" value="dashboard" class="menu-item">
-             <i class="fa-solid fa-chart-bar"></i> DASHBOARD</button>
-            <button type="submit" name="menu" value="create_quiz" class="menu-item active">
-             <i class="fa-solid fa-plus"></i>CREATE QUIZ</button>
-            <button type="submit" name="menu" value="session" class="menu-item">
-             <i class="fa-solid fa-display"></i>SESSION</button>
-            <button type="submit" name="menu" value="retrieval" class="menu-item">
-             <i class="fa-regular fa-file-zipper"></i></i>RETRIEVAL</button>
-        </form>
-            <button class="menu-item" id="logoutButton">Logout</button>
+    <aside class="sidebar on-dark">
+        <div class="logo-section">
+            <img class="logo-icon" src="{{ url_for('static', filename='images/gtnhs-logo-128.png') }}" alt="" width="44" height="44">
+            <div class="logo-text">Smart Quiz<small>Teacher portal</small></div>
         </div>
 
-        <div class="main-content">
-            <!-- Popup Form -->
-            <div class="popup-overlay" id="popupOverlay">
-                <div class="popup-form">
-                    <div class="popup-header">
-                        <h2>Create New Quiz</h2>
-                       
-                        
-                          <form action="/menu_action" method="POST">
-                         <button type="submit" name="menu" value="dashboard" class="back-button">← Back</button>
-                         </form>
+        <p class="nav-label">Menu</p>
+        <form action="/menu_action" method="POST" id="menuForm">
+            <button type="submit" name="menu" value="dashboard" class="menu-item">
+                <i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span>Dashboard</span></button>
+            <button type="submit" name="menu" value="create_quiz" class="menu-item active" aria-current="page">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i><span>Create quiz</span></button>
+            <button type="submit" name="menu" value="session" class="menu-item">
+                <i class="fa-solid fa-display" aria-hidden="true"></i><span>Session</span></button>
+            <button type="submit" name="menu" value="retrieval" class="menu-item">
+                <i class="fa-regular fa-file-zipper" aria-hidden="true"></i><span>Retrieval</span></button>
+        </form>
 
+        <button class="menu-item" id="logoutButton">
+            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Log out</span></button>
+    </aside>
+
+    <main class="main-content">
+        <!-- Quiz setup pop-up (shown when the page opens) -->
+        <div class="popup-overlay" id="popupOverlay">
+            <div class="popup-form" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+                <div class="popup-header">
+                    <div class="popup-heading">
+                        <div class="popup-icon"><i class="fa-solid fa-file-pen" aria-hidden="true"></i></div>
+                        <div>
+                            <h2 id="popupTitle">Create new quiz</h2>
+                            <p class="popup-subtitle">Set up the quiz details first, then add your questions.</p>
+                        </div>
                     </div>
-                    <div class="popup-body">
+                    <form action="/menu_action" method="POST">
+                        <button type="submit" name="menu" value="dashboard" class="back-button">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back</button>
+                    </form>
+                </div>
+                <div class="popup-body">
+                    <div class="form-grid">
                         <div class="form-group">
-                            <label>Section Name</label>
-                            <input type="text" id="sectionName" placeholder="Enter section name">
+                            <label for="sectionName">Section name</label>
+                            <input type="text" id="sectionName" placeholder="e.g. Rizal">
                         </div>
                         <div class="form-group">
-                            <label>Grade Level</label>
+                            <label for="gradeLevel">Grade level</label>
                             <select id="gradeLevel">
                                 <option value="">Select grade level</option>
                                 <option value="7">Grade 7</option>
@@ -70,15 +83,15 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>Subject</label>
-                            <input type="text" id="subject" placeholder="Enter subject">
+                            <label for="subject">Subject</label>
+                            <input type="text" id="subject" placeholder="e.g. Science">
                         </div>
                         <div class="form-group">
-                            <label>Topic</label>
-                            <input type="text" id="topic" placeholder="Enter topic">
+                            <label for="topic">Topic</label>
+                            <input type="text" id="topic" placeholder="e.g. Cell structure">
                         </div>
-                        <div class="form-group">
-                            <label>Quiz Duration</label>
+                        <div class="form-group form-group--full">
+                            <label for="quizDuration">Quiz duration</label>
                             <select id="quizDuration">
                                 <option value="">Select duration</option>
                                 <option value="300">5 minutes</option>
@@ -90,49 +103,52 @@
                                 <option value="3600">60 minutes</option>
                             </select>
                         </div>
-                        <div class="form-group" id="customDurationGroup" style="display: none;">
-                            <label>Custom Duration (minutes)</label>
+                        <div class="form-group form-group--full" id="customDurationGroup" style="display: none;">
+                            <label for="customDuration">Custom duration (minutes)</label>
                             <input type="number" id="customDuration" placeholder="Enter minutes" min="1" max="180">
                         </div>
-
-                        <button class="submit-button" onclick="submitQuizInfo()">Create Quiz</button>
                     </div>
+
+                    <button class="submit-button" onclick="submitQuizInfo()">
+                        Create quiz <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
                 </div>
             </div>
+        </div>
 
         <!-- Quiz Creation Interface -->
         <div class="quiz-interface" id="quizInterface">
             <!-- Quiz Info Display -->
             <div class="quiz-info-banner" id="quizInfoBanner" style="display: none;">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
-                    <div>
-                        <strong>Section:</strong> <span id="displaySection"></span> | 
-                        <strong>Grade:</strong> <span id="displayGrade"></span> | 
-                        <strong>Subject:</strong> <span id="displaySubject"></span> | 
-                        <strong>Topic:</strong> <span id="displayTopic"></span>
+                <div class="quiz-info-content">
+                    <div class="quiz-info-text">
+                        <div class="info-item"><span class="info-label">Section</span><span class="info-value" id="displaySection"></span></div>
+                        <div class="info-item"><span class="info-label">Grade</span><span class="info-value" id="displayGrade"></span></div>
+                        <div class="info-item"><span class="info-label">Subject</span><span class="info-value" id="displaySubject"></span></div>
+                        <div class="info-item"><span class="info-label">Topic</span><span class="info-value" id="displayTopic"></span></div>
                     </div>
-                    <div style="background: #1a3c34; padding: 8px 15px; border-radius: 5px; color: white;">
-                        <strong>⏱️ Duration:</strong> <span id="displayDuration"></span>
+                    <div class="duration-badge">
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                        <span class="duration-label">Duration</span> <span id="displayDuration"></span>
                     </div>
 
                     <!-- PDF and Import Buttons -->
-                    <div class="action-buttons" style="display: flex; gap: 10px;">
-                        <button class="pdf-btn" onclick="downloadQuizPDF()" style="background: #e74c3c; color: white; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer;">
-                            📄 Save as PDF
+                    <div class="action-buttons">
+                        <button class="pdf-btn" onclick="downloadQuizPDF()">
+                            <i class="fa-regular fa-file-pdf" aria-hidden="true"></i> Save as PDF
                         </button>
-                        <button class="import-btn" onclick="showImportOptions()" style="background: #3498db; color: white; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer;">
-                            📁 Import Questions
+                        <button class="import-btn" onclick="showImportOptions()">
+                            <i class="fa-solid fa-file-import" aria-hidden="true"></i> Import questions
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Import Options Modal (This should be outside the banner) -->
+            <!-- Import Options Modal -->
             <div class="import-modal" id="importModal">
-                <div class="import-modal-content">
+                <div class="import-modal-content" role="dialog" aria-modal="true" aria-labelledby="importTitle">
                     <div class="import-modal-header">
-                        <h3>Import Questions from File</h3>
-                        <button class="close-import" onclick="closeImportModal()">×</button>
+                        <h3 id="importTitle"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Import questions from a file</h3>
+                        <button class="close-import" onclick="closeImportModal()" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                     </div>
                     <div class="import-modal-body">
                         <div class="import-tabs">
@@ -140,34 +156,33 @@
                             <button class="import-tab" onclick="switchImportTab('word')">Word (.docx)</button>
                             <button class="import-tab" onclick="switchImportTab('excel')">Excel (.xlsx)</button>
                         </div>
-                        
+
                         <div id="txtImport" class="import-tab-content active">
-                            <h4>Text File Format</h4>
-                            <textarea id="txtContent" placeholder="Paste your questions here or upload a file...
+                            <h4>Paste or upload your questions</h4>
+                            <textarea id="txtContent" class="import-textarea" rows="12" placeholder="Paste your questions here or upload a file...
 
-        Format example:
-        [BEGINNER]
-        1. Is the Earth round? (TRUE)
-        2. Water boils at 100°C? (TRUE)
+Format example:
+[BEGINNER]
+1. Is the Earth round? (TRUE)
+2. Water boils at 100°C? (TRUE)
 
-        [INTERMEDIATE]
-        3. What is the capital of France?
-        A) London
-        B) Paris ✓
-        C) Berlin
-        D) Madrid
+[INTERMEDIATE]
+3. What is the capital of France?
+A) London
+B) Paris ✓
+C) Berlin
+D) Madrid
 
-        [ADVANCED]
-        4. Explain photosynthesis in plants.
-        Answer: Process by which plants convert light energy into chemical energy" 
-        rows="12" style="width: 782px; height: 221px"></textarea>
+[ADVANCED]
+4. Explain photosynthesis in plants.
+Answer: Process by which plants convert light energy into chemical energy"></textarea>
                             <div class="import-actions">
                                 <input type="file" id="txtFile" accept=".txt" style="display: none;" onchange="handleTxtFile(this)">
-                                <button class="btn-secondary" onclick="document.getElementById('txtFile').click()">📄 Upload .txt File</button>
+                                <button class="btn-secondary" onclick="document.getElementById('txtFile').click()"><i class="fa-solid fa-upload" aria-hidden="true"></i> Upload .txt file</button>
                                 <button class="btn-primary" onclick="parseTxtQuestions()">Parse Questions</button>
                             </div>
                             <div class="format-help">
-                                <strong>Format Tips:</strong>
+                                <strong><i class="fa-regular fa-lightbulb" aria-hidden="true"></i> Format tips</strong>
                                 <ul>
                                     <li>Use [BEGINNER], [INTERMEDIATE], [ADVANCED] to separate sections</li>
                                     <li>Number questions sequentially (1., 2., etc.)</li>
@@ -177,13 +192,13 @@
                                 </ul>
                             </div>
                         </div>
-                        
+
                         <div id="wordImport" class="import-tab-content">
-                            <h4>Word Document Import</h4>
+                            <h4>Word document import</h4>
                             <p>Upload a Word document (.docx) with questions in structured format.</p>
                             <input type="file" id="wordFile" accept=".docx" onchange="handleWordFile(this)">
                             <div class="format-help">
-                                <strong>Format Guidelines:</strong>
+                                <strong>Format guidelines</strong>
                                 <ul>
                                     <li>Use headings: "BEGINNER", "INTERMEDIATE", "ADVANCED"</li>
                                     <li>Number questions sequentially</li>
@@ -192,9 +207,9 @@
                                 </ul>
                             </div>
                         </div>
-                        
+
                         <div id="excelImport" class="import-tab-content">
-                            <h4>Excel Spreadsheet Import</h4>
+                            <h4>Excel spreadsheet import</h4>
                             <p>Upload an Excel file (.xlsx) with the following columns:</p>
                             <div class="excel-template">
                                 <table>
@@ -205,101 +220,66 @@
                                 </table>
                             </div>
                             <input type="file" id="excelFile" accept=".xlsx" onchange="handleExcelFile(this)">
-                            <button class="btn-secondary" onclick="downloadExcelTemplate()">📥 Download Template</button>
+                            <button class="btn-secondary" onclick="downloadExcelTemplate()"><i class="fa-solid fa-download" aria-hidden="true"></i> Download template</button>
                         </div>
                     </div>
-                    <div class="import-modal-footer">
-                       
-                    </div>
+                    <div class="import-modal-footer"></div>
                 </div>
             </div>
 
             <!-- BEGINNER Section -->
-            <div class="quiz-section">
+            <section class="quiz-section level-beginner">
                 <div class="section-header">
-                    <div class="section-title">BEGINNER</div>
-                    <div style="display: flex; gap: 10px;">
-                        <button class="add-question-btn" onclick="addQuestion('beginner')">+ Add Question</button>
+                    <div class="section-title">
+                        <span class="level-icon"><i class="fa-solid fa-seedling" aria-hidden="true"></i></span>
+                        <span class="level-text">Beginner<small>True or false</small></span>
+                    </div>
+                    <div class="section-controls">
                         <div class="question-counter" id="beginnerCounter">Questions: 0</div>
+                        <button class="add-question-btn" onclick="addQuestion('beginner')"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add question</button>
                     </div>
                 </div>
-                <div id="beginnerQuestions"></div>
-            </div>
+                <div id="beginnerQuestions" class="questions-container"></div>
+            </section>
 
             <!-- INTERMEDIATE Section -->
-            <div class="quiz-section">
+            <section class="quiz-section level-intermediate">
                 <div class="section-header">
-                    <div class="section-title">INTERMEDIATE</div>
-                    <div style="display: flex; gap: 10px;">
-                        <button class="add-question-btn" onclick="addQuestion('intermediate')">+ Add Question</button>
+                    <div class="section-title">
+                        <span class="level-icon"><i class="fa-solid fa-tree" aria-hidden="true"></i></span>
+                        <span class="level-text">Intermediate<small>Multiple choice</small></span>
+                    </div>
+                    <div class="section-controls">
                         <div class="question-counter" id="intermediateCounter">Questions: 0</div>
+                        <button class="add-question-btn" onclick="addQuestion('intermediate')"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add question</button>
                     </div>
                 </div>
-                <div id="intermediateQuestions"></div>
-            </div>
+                <div id="intermediateQuestions" class="questions-container"></div>
+            </section>
 
             <!-- ADVANCE Section -->
-            <div class="quiz-section">
+            <section class="quiz-section level-advance">
                 <div class="section-header">
-                    <div class="section-title">ADVANCE</div>
-                    <div style="display: flex; gap: 10px;">
-                        <button class="add-question-btn" onclick="addQuestion('advance')">+ Add Question</button>
+                    <div class="section-title">
+                        <span class="level-icon"><i class="fa-solid fa-mountain" aria-hidden="true"></i></span>
+                        <span class="level-text">Advanced<small>Short answer</small></span>
+                    </div>
+                    <div class="section-controls">
                         <div class="question-counter" id="advanceCounter">Questions: 0</div>
+                        <button class="add-question-btn" onclick="addQuestion('advance')"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add question</button>
                     </div>
                 </div>
-                <div id="advanceQuestions"></div>
-            </div>
+                <div id="advanceQuestions" class="questions-container"></div>
+            </section>
         </div>
+    </main>
 
     <!-- Save Quiz Button -->
-    <button class="save-quiz-btn" id="saveQuizBtn" onclick="saveQuiz()">Save Quiz</button>
+    <button class="save-quiz-btn" id="saveQuizBtn" onclick="saveQuiz()">
+        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save quiz</button>
 
     <!-- Hidden Print Area -->
     <div id="printArea" style="display: none;"></div>
-
-    <style>
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 500;
-            color: #2c3e50;
-        }
-
-        .form-group input,
-        .form-group select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            font-size: 14px;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        #customDurationGroup {
-            animation: slideDown 0.3s ease;
-        }
-
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-    </style>
 
 <script>
 
@@ -355,7 +335,7 @@
                 <div class="choice-item">
                     <input type="radio" name="${questionId}-choices" class="choice-radio">
                     <input type="text" class="choice-input" placeholder="Choice ${index + 1}">
-                    <button type="button" class="delete-button" onclick="removeChoice(this)">-</button>
+                    <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             `;
         }
@@ -383,8 +363,7 @@
                 text: 'Are you sure you want to remove this question?',
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#e74c3c',
-                cancelButtonColor: '#95a5a6',
+                confirmButtonColor: '#DC2626',
                 confirmButtonText: 'Yes, remove it'
             }).then((result) => {
                 if (result.isConfirmed) {
@@ -465,7 +444,7 @@
 
                     if (!actionsDiv.querySelector('.btn-template')) {
                         actionsDiv.insertAdjacentHTML('beforeend', `
-                            <button class="btn-primary btn-template" style="margin-left: 5px; background-color: #28a745;" onclick="downloadTemplate('txt')">⬇️ Download Template</button>
+                            <button class="btn-secondary btn-template" onclick="downloadTemplate('txt')"><i class="fa-solid fa-download"></i> Download template</button>
                         `);
                     }
                 }
@@ -868,10 +847,10 @@ function renderQuestionsFromData(questionsArray) {
         let innerHTML = `
             <div class="question-header">
                 <div class="question-label">Question</div>
-                <button type="button" class="remove-question-btn" onclick="removeQuestion('${questionId}', '${lvl}')">Remove</button>
+                <button type="button" class="remove-question-btn" onclick="removeQuestion('${questionId}', '${lvl}')"><i class="fa-regular fa-trash-can"></i> Remove</button>
             </div>
             <textarea class="question-box" id="${questionId}-text" placeholder="Enter your question...">${escapeHtml(q.question)}</textarea>
-            <div class="answer-label">Answer:</div>
+            <div class="answer-label">Correct answer</div>
         `;
 
         if (lvl === 'beginner') {
@@ -889,7 +868,7 @@ function renderQuestionsFromData(questionsArray) {
             `;
         } 
         else if (lvl === 'intermediate') {
-            innerHTML += `<div class="choices-label">Choices</div><div class="choices-container">`;
+            innerHTML += `<div class="choices-label">Choices <span class="choices-hint">Select the circle beside the correct answer</span></div><div class="choices-container">`;
             
             const choicesList = q.choices || [];
             
@@ -906,11 +885,11 @@ function renderQuestionsFromData(questionsArray) {
                     <div class="choice-item">
                         <input type="radio" name="${questionId}-choices" class="choice-radio" ${isCorrect ? 'checked' : ''}>
                         <input type="text" class="choice-input" value="${escapeHtml(cText)}" placeholder="Choice ${k + 1}">
-                        <button type="button" class="delete-button" onclick="removeChoice(this)">-</button>
+                        <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                 `;
             }
-            innerHTML += `</div><button type="button" class="add-choice-btn" onclick="addChoice('${questionId}')">+ Add Choice</button>`;
+            innerHTML += `</div><button type="button" class="add-choice-btn" onclick="addChoice('${questionId}')"><i class="fa-solid fa-plus"></i> Add choice</button>`;
 
         } 
         else if (lvl === 'advance') {
@@ -1043,7 +1022,7 @@ function escapeHtml(text) {
                 <div class="choice-item">
                     <input type="radio" name="${questionId}-choices" class="choice-radio" ${isChecked ? 'checked' : ''}>
                     <input type="text" class="choice-input" value="${text}" placeholder="Choice ${index + 1}">
-                    <button type="button" class="delete-button" onclick="removeChoice(this)">-</button>
+                    <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             `;
         }
@@ -1063,10 +1042,10 @@ function escapeHtml(text) {
                 <div class="question-item" id="${questionId}">
                     <div class="question-header">
                         <div class="question-label">Question ${questionNum}</div>
-                        <button type="button" class="remove-question-btn" onclick="removeQuestion('${questionId}', '${level}')">Remove</button>
+                        <button type="button" class="remove-question-btn" onclick="removeQuestion('${questionId}', '${level}')"><i class="fa-regular fa-trash-can"></i> Remove</button>
                     </div>
                     <textarea class="question-box" id="${questionId}-text" name="${questionId}-text" placeholder="Enter your question..."></textarea>
-                    <div class="answer-label">Answer:</div>
+                    <div class="answer-label">Correct answer</div>
             `;
 
             if (level === 'beginner') {
@@ -1078,14 +1057,14 @@ function escapeHtml(text) {
                 `;
             } else if (level === 'intermediate') {
                 questionHTML += `
-                    <div class="choices-label">Choices</div>
+                    <div class="choices-label">Choices <span class="choices-hint">Select the circle beside the correct answer</span></div>
                     <div class="choices-container">
                         ${createChoice(questionId, 0)}
                         ${createChoice(questionId, 1)}
                         ${createChoice(questionId, 2)}
                         ${createChoice(questionId, 3)}
                     </div>
-                    <button type="button" class="add-choice-btn" onclick="addChoice('${questionId}')">+ Add Choice</button>
+                    <button type="button" class="add-choice-btn" onclick="addChoice('${questionId}')"><i class="fa-solid fa-plus"></i> Add choice</button>
                 `;
             } else {
                 questionHTML += `<input type="text" class="answer-input" placeholder="Enter the correct answer...">`;
@@ -1351,7 +1330,7 @@ function testConnection() {
                 text: "Are you sure?",
                 icon: "warning",
                 showCancelButton: true,
-                confirmButtonColor: "#d33",
+                confirmButtonColor: "#DC2626",
                 confirmButtonText: "Logout"
             }).then((result) => {
                 if (result.isConfirmed) {

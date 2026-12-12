@@ -3,41 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GTNHS Smart Quiz System</title>
+    <meta name="theme-color" content="#143D33">
+    <title>Quiz Records - GTNHS Smart Quiz System</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/gtnhs-logo-64.png') }}">
+    <link rel="preload" href="{{ url_for('static', filename='fonts/plus-jakarta-sans/plus-jakarta-sans-latin-wght.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='quiz_record.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='sweetalert2.min.css') }}">
-    
+    <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app-shell.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='quiz_record.css') }}">
+
     <script src="{{ url_for('static', filename='js/sweetalert2.all.min.js') }}"></script>
 </head>
-<body>
-    <div class="header">GENERAL TINIO NATIONAL HIGH SCHOOL SMART QUIZ SYSTEM</div>
+<body class="app-page record-page">
+    <header class="header">
+        <div class="header-title">
+            <span class="header-eyebrow">General Tinio National High School</span>
+            <h1 class="header-page">Quiz records</h1>
+        </div>
+        <span class="header-chip"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Teacher</span>
+    </header>
 
-    <div class="sidebar">
+    <aside class="sidebar on-dark">
         <div class="logo-section">
-            <div class="logo">QZ</div>
-            <div class="logo-text">SMART QUIZ</div>
+            <img class="logo-icon" src="{{ url_for('static', filename='images/gtnhs-logo-128.png') }}" alt="" width="44" height="44">
+            <div class="logo-text">Smart Quiz<small>Teacher portal</small></div>
         </div>
 
+        <p class="nav-label">Menu</p>
         <form action="/menu_action" method="POST">
-            <button type="submit" name="menu" value="dashboard" class="menu-item">DASHBOARD</button>
-            <button type="submit" name="menu" value="create_quiz" class="menu-item">CREATE QUIZ</button>
-            <button type="submit" name="menu" value="session" class="menu-item">SESSION</button>
+            <button type="submit" name="menu" value="dashboard" class="menu-item">
+                <i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span>Dashboard</span></button>
+            <button type="submit" name="menu" value="create_quiz" class="menu-item">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i><span>Create quiz</span></button>
+            <button type="submit" name="menu" value="session" class="menu-item">
+                <i class="fa-solid fa-display" aria-hidden="true"></i><span>Session</span></button>
             <!--<button type="submit" name="menu" value="quiz_record" class="menu-item">QUIZ RECORD</button>-->
-            <button type="submit" name="menu" value="retrieval" class="menu-item">RETRIEVAL</button>
+            <button type="submit" name="menu" value="retrieval" class="menu-item">
+                <i class="fa-regular fa-file-zipper" aria-hidden="true"></i><span>Retrieval</span></button>
         </form>
 
-        <button class="menu-item" id="logoutButton">Logout</button>
-    </div>
+        <button class="menu-item" id="logoutButton">
+            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Log out</span></button>
+    </aside>
 
     <main class="main-content">
         <div class="content-box">
-            <div class="search-container">
-                <span class="search-icon">🔍</span>
-                <input type="text" class="search-box" placeholder="Search" id="searchBox">
+            <div class="page-header">
+                <h2>Records</h2>
+                <p class="page-description">Results of your finished quizzes.</p>
             </div>
 
-            <h2>Records</h2>
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                <input type="text" class="search-box" placeholder="Search by section, subject or topic..." id="searchBox" aria-label="Search records">
+            </div>
 
             <div id="recordsContainer">
                 <!-- Records will be loaded here dynamically -->
@@ -45,14 +66,14 @@
         </div>
     </main>
 
-    <!-- View Details Modal -->
-    <div id="viewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center;">
-        <div style="background: white; border-radius: 15px; padding: 30px; max-width: 800px; max-height: 80vh; overflow-y: auto; width: 90%;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h2 id="modalTitle" style="color: #2c3e50; margin: 0;">Quiz Details</h2>
-                <button onclick="closeViewModal()" style="background: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold;">Close</button>
+    <!-- View details modal (shown by the page script with display:flex) -->
+    <div id="viewModal" class="view-modal" style="display: none;">
+        <div class="view-modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="view-modal-header">
+                <h2 id="modalTitle">Quiz Details</h2>
+                <button class="view-modal-close" onclick="closeViewModal()">Close</button>
             </div>
-            <div id="modalContent">
+            <div id="modalContent" class="view-modal-body">
                 <!-- Details will be loaded here -->
             </div>
         </div>
@@ -114,9 +135,9 @@ function displayRecords(records) {
     if (!records || records.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
-                <div class="empty-state-icon">📭</div>
-                <div class="empty-state-text">No quiz records found</div>
-                <p style="color: #7a8a99; margin-top: 10px;">Archived quizzes will appear here</p>
+                <div class="empty-state-icon"><i class="fa-solid fa-inbox" aria-hidden="true"></i></div>
+                <div class="empty-state-title">No quiz records found</div>
+                <p class="empty-state-text">Archived quizzes will appear here</p>
             </div>
         `;
         return;
@@ -128,33 +149,33 @@ function displayRecords(records) {
                 <div class="quiz-title">${escapeHtml(quiz.topic || 'Untitled Quiz')}</div>
                 <div class="quiz-details">
                     <div class="detail-item">
-                        <span class="detail-icon">📚</span>
+                        <span class="detail-icon"><i class="fa-solid fa-book" aria-hidden="true"></i></span>
                         <span>${escapeHtml(quiz.subject || 'N/A')}</span>
                     </div>
                     <div class="detail-item">
-                        <span class="detail-icon">👥</span>
+                        <span class="detail-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
                         <span>${escapeHtml(quiz.section_name || 'N/A')}</span>
                     </div>
                     <div class="detail-item">
-                        <span class="detail-icon">🎓</span>
+                        <span class="detail-icon"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
                         <span>Grade ${escapeHtml(quiz.grade_level || 'N/A')}</span>
                     </div>
                     <div class="detail-item">
-                        <span class="detail-icon">📅</span>
+                        <span class="detail-icon"><i class="fa-regular fa-calendar" aria-hidden="true"></i></span>
                         <span>Created: ${escapeHtml(quiz.date_created || 'N/A')}</span>
                     </div>
                     <div class="detail-item">
-                        <span class="detail-icon">👨‍🎓</span>
+                        <span class="detail-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
                         <span>${quiz.student_count || 0} students</span>
                     </div>
                 </div>
             </div>
             <div class="button-group">
                 <button class="btn btn-view" onclick="viewRecord(${quiz.quiz_id})">
-                    📊 View Results
+                    <i class="fa-solid fa-chart-column" aria-hidden="true"></i> View results
                 </button>
                 <button class="btn btn-retrieve" onclick="moveRecordToRetrieval(${quiz.quiz_id})">
-                    🗑️ Move to Retrieval
+                    <i class="fa-solid fa-box-archive" aria-hidden="true"></i> Move to retrieval
                 </button>
             </div>
         </div>
@@ -189,8 +210,7 @@ function moveRecordToRetrieval(quizId) {
         text: 'This quiz record will be moved to retrieval section. You can restore it later.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#e53e3e',
-        cancelButtonColor: '#999',
+        confirmButtonColor: '#DC2626',
         confirmButtonText: 'Yes, Move to Retrieval',
         cancelButtonText: 'Cancel'
     }).then((result) => {
@@ -250,9 +270,9 @@ function showViewModal(data) {
     modalTitle.textContent = `${data.quiz.section_name} - ${data.quiz.subject}`;
 
     let html = `
-        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
-            <h3 style="color: #2c3e50; margin-bottom: 15px;">Quiz Information</h3>
-            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+        <div class="record-section record-section--info">
+            <h3 class="record-section-title">Quiz Information</h3>
+            <div class="record-info-grid">
                 <div>
                     <strong>Section:</strong> ${data.quiz.section_name}
                 </div>
@@ -280,90 +300,88 @@ function showViewModal(data) {
             </div>
         </div>
 
-        <div style="margin-bottom: 20px;">
-            <h3 style="color: #2c3e50; margin-bottom: 15px;">Questions Summary</h3>
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
-                <div style="background: #e8f4f8; padding: 15px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 24px; font-weight: bold; color: #3498db;">${data.questions.beginner.length}</div>
-                    <div style="color: #7a8a99;">Beginner</div>
+        <div class="record-section">
+            <h3 class="record-section-title">Questions Summary</h3>
+            <div class="record-tiles record-tiles--3">
+                <div class="record-tile">
+                    <div class="record-tile-value">${data.questions.beginner.length}</div>
+                    <div class="record-tile-label">Beginner</div>
                 </div>
-                <div style="background: #fff4e6; padding: 15px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 24px; font-weight: bold; color: #f39c12;">${data.questions.intermediate.length}</div>
-                    <div style="color: #7a8a99;">Intermediate</div>
+                <div class="record-tile">
+                    <div class="record-tile-value">${data.questions.intermediate.length}</div>
+                    <div class="record-tile-label">Intermediate</div>
                 </div>
-                <div style="background: #ffe6e6; padding: 15px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 24px; font-weight: bold; color: #e74c3c;">${data.questions.advanced.length}</div>
-                    <div style="color: #7a8a99;">Advanced</div>
+                <div class="record-tile">
+                    <div class="record-tile-value">${data.questions.advanced.length}</div>
+                    <div class="record-tile-label">Advanced</div>
                 </div>
             </div>
         </div>
 
-        <div style="margin-bottom: 20px;">
-            <h3 style="color: #2c3e50; margin-bottom: 15px;">Student Results</h3>
+        <div class="record-section">
+            <h3 class="record-section-title">Student Results</h3>
     `;
 
     if (data.students.length === 0) {
-        html += '<p style="text-align: center; color: #7a8a99; padding: 20px;">No students have taken this quiz yet</p>';
+        html += '<p class="record-empty">No students have taken this quiz yet</p>';
     } else {
         html += `
-            <table style="width: 100%; border-collapse: collapse;">
+            <div class="table-scroll"><table class="record-table">
                 <thead>
-                    <tr style="background: #4a5a6b; color: white;">
-                        <th style="padding: 12px; text-align: left;">Student ID</th>
-                        <th style="padding: 12px; text-align: left;">Name</th>
-                        <th style="padding: 12px; text-align: center;">Score</th>
-                        <th style="padding: 12px; text-align: center;">Status</th>
-                        <th style="padding: 12px; text-align: center;">Time Taken</th>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th class="text-center">Score</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Time Taken</th>
                     </tr>
                 </thead>
                 <tbody>
         `;
 
         data.students.forEach(student => {
-            const statusColor = student.status === 'completed' ? '#27ae60' : 
-                               student.status === 'in-progress' ? '#f39c12' : '#95a5a6';
             html += `
-                <tr style="border-bottom: 1px solid #e8eef3;">
-                    <td style="padding: 12px;">${student.student_id}</td>
-                    <td style="padding: 12px;">${student.first_name} ${student.last_name}</td>
-                    <td style="padding: 12px; text-align: center; font-weight: bold; color: #2c3e50;">${student.score || 0}%</td>
-                    <td style="padding: 12px; text-align: center;">
-                        <span style="background: ${statusColor}; color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold;">
+                <tr>
+                    <td>${student.student_id}</td>
+                    <td>${student.first_name} ${student.last_name}</td>
+                    <td class="text-center record-score">${student.score || 0}%</td>
+                    <td class="text-center">
+                        <span class="record-status record-status--${student.status}">
                             ${student.status.toUpperCase()}
                         </span>
                     </td>
-                    <td style="padding: 12px; text-align: center;">${student.time_taken || 'N/A'}</td>
+                    <td class="text-center">${student.time_taken || 'N/A'}</td>
                 </tr>
             `;
         });
 
         html += `
                 </tbody>
-            </table>
+            </table></div>
         `;
     }
 
     html += `
         </div>
 
-        <div style="margin-top: 20px;">
-            <h3 style="color: #2c3e50; margin-bottom: 15px;">Statistics</h3>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;">
-                <div style="background: #e8f4f8; padding: 15px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 20px; font-weight: bold; color: #3498db;">${data.stats.completed}</div>
-                    <div style="color: #7a8a99; font-size: 12px;">Completed</div>
+        <div class="record-section">
+            <h3 class="record-section-title">Statistics</h3>
+            <div class="record-tiles record-tiles--4">
+                <div class="record-tile">
+                    <div class="record-tile-value">${data.stats.completed}</div>
+                    <div class="record-tile-label">Completed</div>
                 </div>
-                <div style="background: #fff4e6; padding: 15px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 20px; font-weight: bold; color: #f39c12;">${data.stats.in_progress}</div>
-                    <div style="color: #7a8a99; font-size: 12px;">In Progress</div>
+                <div class="record-tile">
+                    <div class="record-tile-value">${data.stats.in_progress}</div>
+                    <div class="record-tile-label">In Progress</div>
                 </div>
-                <div style="background: #f0f0f0; padding: 15px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 20px; font-weight: bold; color: #95a5a6;">${data.stats.not_started}</div>
-                    <div style="color: #7a8a99; font-size: 12px;">Not Started</div>
+                <div class="record-tile">
+                    <div class="record-tile-value">${data.stats.not_started}</div>
+                    <div class="record-tile-label">Not Started</div>
                 </div>
-                <div style="background: #e8f8f5; padding: 15px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 20px; font-weight: bold; color: #27ae60;">${data.stats.average_score}%</div>
-                    <div style="color: #7a8a99; font-size: 12px;">Avg Score</div>
+                <div class="record-tile">
+                    <div class="record-tile-value">${data.stats.average_score}%</div>
+                    <div class="record-tile-label">Avg Score</div>
                 </div>
             </div>
         </div>
@@ -385,8 +403,7 @@ function logout() {
         text: "Are you sure you want to logout?",
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#d33",
-        cancelButtonColor: "#3085d6",
+        confirmButtonColor: "#DC2626",
         confirmButtonText: "Logout",
         cancelButtonText: "Cancel",
         reverseButtons: true

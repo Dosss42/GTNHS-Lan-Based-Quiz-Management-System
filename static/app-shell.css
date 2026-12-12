@@ -1,0 +1,375 @@
+/* ==========================================================================
+   App shell: sidebar, top header and content area shared by the teacher pages
+   (dashboard, create quiz, edit quiz, session, retrieval, quiz records).
+
+   Load order on those pages:
+     theme.css  ->  app-shell.css  ->  the page's own CSS
+   The <body> gets class="app-page".
+   ========================================================================== */
+
+
+/* Sidebar
+   -------------------------------------------------------------------------- */
+.app-page .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 950;
+    display: flex;
+    flex-direction: column;
+    width: var(--sidebar-width);
+    padding: var(--space-5) 14px;
+    background: var(--color-forest);
+    color: var(--color-text-on-dark);
+    overflow-y: auto;
+}
+
+.app-page .logo-section {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-5);
+    padding: var(--space-1) var(--space-2) var(--space-5);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.app-page .logo-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+}
+
+.app-page .logo-text {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-text-on-dark);
+}
+
+.app-page .logo-text small {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--color-text-on-dark-muted);
+}
+
+.app-page .nav-label {
+    margin: 0 0 var(--space-2);
+    padding: 0 var(--space-3);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-on-dark-muted);
+    opacity: 0.8;
+}
+
+.app-page .sidebar form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+}
+
+.app-page .menu-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--control-height);
+    margin: 0;
+    padding: 0 var(--space-3);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-md);
+    color: var(--color-text-on-dark-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duration) var(--ease-out),
+        color var(--duration) var(--ease-out);
+}
+
+.app-page .menu-item i {
+    width: 18px;
+    font-size: 15px;
+    text-align: center;
+    flex: none;
+}
+
+.app-page .menu-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--color-text-on-dark);
+}
+
+.app-page .menu-item.active {
+    background: rgba(255, 255, 255, 0.10);
+    color: var(--color-text-on-dark);
+}
+
+/* Gold marker on the current page */
+.app-page .menu-item.active::before {
+    content: "";
+    position: absolute;
+    left: -14px;
+    top: 10px;
+    bottom: 10px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--color-gold);
+}
+
+.app-page .sidebar :focus-visible {
+    outline-color: var(--color-gold);
+}
+
+/* Log out sits at the bottom */
+.app-page #logoutButton {
+    margin-top: auto;
+    color: #FCA5A5;
+}
+
+.app-page #logoutButton:hover {
+    background: rgba(220, 38, 38, 0.18);
+    color: #FFFFFF;
+}
+
+
+/* Top header
+   -------------------------------------------------------------------------- */
+.app-page .header {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 72px;
+    margin-left: var(--sidebar-width);
+    padding: var(--space-3) var(--space-8);
+    background: rgba(246, 248, 247, 0.88);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.app-page .header-title {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.app-page .header-eyebrow {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.app-page .header-page {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+}
+
+.app-page .header-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 6px var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+    white-space: nowrap;
+}
+
+.app-page .header-chip i {
+    color: var(--color-primary);
+}
+
+
+/* Content area
+   -------------------------------------------------------------------------- */
+.app-page .main-content {
+    margin-left: var(--sidebar-width);
+    padding: var(--space-8) var(--space-8) var(--space-12);
+}
+
+
+/* Shared page pieces
+   -------------------------------------------------------------------------- */
+
+/* Empty / loading states inside cards and lists */
+.app-page .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-10) var(--space-4);
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+.app-page .empty-state-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: var(--space-2);
+    border-radius: var(--radius-lg);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 20px;
+}
+
+.app-page .empty-state-title {
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.app-page .empty-state-text {
+    font-size: 13px;
+}
+
+/* Session / quiz status badges */
+.app-page .session-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    background: var(--color-surface-2);
+    color: var(--color-text-muted);
+}
+
+.app-page .session-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.app-page .status-active    { background: var(--color-success-soft); color: var(--color-primary-hover); }
+.app-page .status-paused    { background: var(--color-warning-soft); color: var(--color-warning); }
+.app-page .status-completed { background: var(--color-info-soft); color: var(--color-info); }
+
+
+/* Tablet and phone: sidebar becomes a top navigation bar
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+    body.app-page {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    .app-page .sidebar {
+        order: -1;
+        position: sticky;
+        top: 0;
+        bottom: auto;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--space-2);
+        width: 100%;
+        padding: var(--space-2) var(--space-4);
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+    }
+
+    .app-page .sidebar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .app-page .logo-section {
+        flex: none;
+        margin: 0 var(--space-2) 0 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .app-page .logo-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .app-page .logo-text small,
+    .app-page .nav-label {
+        display: none;
+    }
+
+    .app-page .sidebar form {
+        flex-direction: row;
+        flex: none;
+    }
+
+    .app-page .menu-item {
+        width: auto;
+        white-space: nowrap;
+    }
+
+    .app-page .menu-item.active::before {
+        left: var(--space-3);
+        right: var(--space-3);
+        top: auto;
+        bottom: 2px;
+        width: auto;
+        height: 3px;
+        border-radius: 3px 3px 0 0;
+    }
+
+    .app-page #logoutButton {
+        flex: none;
+        width: auto;
+        margin: 0 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .app-page .header {
+        position: static;
+        margin-left: 0;
+        padding: var(--space-4) var(--space-5);
+        background: var(--color-bg);
+    }
+
+    .app-page .main-content {
+        margin-left: 0;
+        padding: var(--space-5) var(--space-5) var(--space-10);
+    }
+}
+
+@media (max-width: 640px) {
+    .app-page .logo-text {
+        display: none;
+    }
+
+    .app-page .header-chip {
+        display: none;
+    }
+
+    .app-page .header-page {
+        font-size: var(--text-lg);
+    }
+
+    .app-page .main-content {
+        padding: var(--space-4) var(--space-4) var(--space-10);
+    }
+}

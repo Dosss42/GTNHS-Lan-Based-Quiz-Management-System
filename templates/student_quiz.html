@@ -3,72 +3,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#143D33">
     <title>Student Quiz - GTNHS Smart Quiz</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/gtnhs-logo-64.png') }}">
+    <link rel="preload" href="{{ url_for('static', filename='fonts/plus-jakarta-sans/plus-jakarta-sans-latin-wght.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='student_quiz.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='sweetalert2.min.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
-    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/Gtnhs logo.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='student_quiz.css') }}">
 </head>
-<body>
+<body class="student-page">
 
     <script src="{{ url_for('static', filename='js/sweetalert2.all.min.js') }}"></script>
 
     <div class="container">
-        <div class="header">
-            <h1>GENERAL TINIO NATIONAL HIGH SCHOOL</h1>
-            <p>Smart Quiz System - Student Portal</p>
-        </div>
+        <header class="header on-dark">
+            <img class="header-logo" src="{{ url_for('static', filename='images/gtnhs-logo-128.png') }}" alt="GTNHS logo" width="52" height="52">
+            <div class="header-text">
+                <h1>General Tinio National High School</h1>
+                <p>Smart Quiz System &middot; Student portal</p>
+            </div>
+        </header>
 
-        <!-- SIMPLIFIED Registration Form -->
+        <!-- Student login -->
         <div class="registration-form" id="registrationForm">
-            <h2 style="color: #2c3e50; margin-bottom: 30px; text-align: center;">Student Login</h2>
-            <p style="text-align: center; color: #666; margin-bottom: 25px;">
-                Enter your LRN/Student ID and Section to access the quiz
-            </p>
-            
-            <div class="form-group">
-                <label><i class="fas fa-id-card"></i> LRN / Student ID *</label>
-                <input type="text" id="studentLRN" placeholder="Enter your LRN or Student ID" required>
+            <div class="form-head">
+                <span class="form-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
+                <h2>Student login</h2>
+                <p>Enter your LRN / Student ID and section to access the quiz.</p>
             </div>
-            
+
             <div class="form-group">
-                <label><i class="fas fa-users"></i> Section *</label>
-                <input type="text" id="section" placeholder="Enter your section (e.g., 7-A, 8-B)" required>
+                <label for="studentLRN"><i class="fa-solid fa-id-card" aria-hidden="true"></i> LRN / Student ID <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" id="studentLRN" placeholder="Enter your LRN or Student ID" autocomplete="off" required>
             </div>
-            
+
+            <div class="form-group">
+                <label for="section"><i class="fa-solid fa-users" aria-hidden="true"></i> Section <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" id="section" placeholder="Enter your section (e.g., 7-A, 8-B)" autocomplete="off" required>
+            </div>
+
             <button class="btn-submit" onclick="registerStudent()">
-                <i class="fas fa-sign-in-alt"></i> Start Quiz
+                <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Start quiz
             </button>
-            
-            <div style="margin-top: 20px; text-align: center; color: #666; font-size: 14px;">
-                <p><i class="fas fa-info-circle"></i> Your name and grade level will be automatically retrieved.</p>
-            </div>
+
+            <p class="form-note">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                <span>Your name and grade level will be filled in automatically.</span>
+            </p>
         </div>
 
-        <!-- Quiz Interface (unchanged) -->
+        <!-- Quiz -->
         <div class="quiz-interface" id="quizInterface" style="display: none;">
-            <div class="quiz-header">
-                <div class="quiz-info">
-                    <h2 id="quizTitle">Loading Quiz...</h2>
-                    <div class="quiz-meta">
-                        <span id="quizSubject"></span>
-                        <span id="quizSection"></span>
-                        <span id="quizGrade"></span>
+            <div class="quiz-sticky">
+                <div class="quiz-header">
+                    <div class="quiz-info">
+                        <h2 id="quizTitle">Loading Quiz...</h2>
+                        <div class="quiz-meta">
+                            <span id="quizSubject"></span>
+                            <span id="quizSection"></span>
+                            <span id="quizGrade"></span>
+                        </div>
+                    </div>
+                    <div class="timer-section">
+                        <div class="timer-label"><i class="fa-regular fa-clock" aria-hidden="true"></i> Time left</div>
+                        <div class="timer-display" id="timerDisplay" role="timer">00:00:00</div>
                     </div>
                 </div>
-                <div class="timer-section">
-                    <div class="timer-label">Time Remaining</div>
-                    <div class="timer-display" id="timerDisplay">00:00:00</div>
-                </div>
-            </div>
 
-            <div class="progress-section">
-                <div class="progress-info">
-                    <span>Question: <span id="currentQuestionNumber">1</span>/<span id="totalQuestions">0</span></span>
-                </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="progressFill"></div>
+                <div class="progress-section">
+                    <div class="progress-info">
+                        <span>Question <span id="currentQuestionNumber">1</span> of <span id="totalQuestions">0</span></span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
                 </div>
             </div>
 
@@ -77,56 +87,57 @@
                     <div class="question-number">Question <span id="displayQuestionNumber">1</span></div>
                     <div class="question-points" id="questionPoints">1 point</div>
                 </div>
-                
+
                 <div class="question-text" id="questionText"></div>
-                
-                <div class="answer-options" id="answerOptions"></div>
-                
+
+                <div class="answer-options" id="answerOptions" role="group" aria-labelledby="questionText"></div>
+
                 <div class="question-navigation">
-                    <button class="btn-nav btn-previous" id="btnPrevious" onclick="previousQuestion()">← Previous</button>
-                    <button class="btn-nav btn-next" id="btnNext" onclick="nextQuestion()">Next →</button>
-                    <button class="btn-nav btn-submit-quiz" id="btnSubmit" onclick="submitQuiz()" style="display: none;">Submit Quiz</button>
+                    <button class="btn-nav btn-previous" id="btnPrevious" onclick="previousQuestion()"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous</button>
+                    <button class="btn-nav btn-next" id="btnNext" onclick="nextQuestion()">Next <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                    <button class="btn-nav btn-submit-quiz" id="btnSubmit" onclick="submitQuiz()" style="display: none;"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Submit quiz</button>
                 </div>
             </div>
         </div>
 
-        <!-- Results Section (unchanged) -->
+        <!-- Results -->
         <div class="results-section" id="resultsSection" style="display: none;">
             <div class="score-display">
-                <h2>Quiz Completed!</h2>
+                <span class="result-badge"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Finished</span>
+                <h2>Quiz completed!</h2>
                 <div class="score-circle" id="scoreCircle">
                     <div class="score-number" id="scoreNumber">0%</div>
                 </div>
-                <div class="score-label">Your Score</div>
+                <div class="score-label">Your score</div>
             </div>
 
             <div class="results-details">
                 <div class="result-grid">
                     <div class="result-item">
-                        <span class="result-icon">📊</span>
+                        <span class="result-icon"><i class="fa-solid fa-list-ol" aria-hidden="true"></i></span>
                         <div class="result-info">
-                            <span class="result-label">Total Questions</span>
+                            <span class="result-label">Total questions</span>
                             <span class="result-value" id="totalQuestionsResult">0</span>
                         </div>
                     </div>
-                    <div class="result-item">
-                        <span class="result-icon">✅</span>
+                    <div class="result-item result-item--correct">
+                        <span class="result-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
                         <div class="result-info">
-                            <span class="result-label">Correct Answers</span>
+                            <span class="result-label">Correct answers</span>
                             <span class="result-value" id="correctAnswers">0</span>
                         </div>
                     </div>
-                    <div class="result-item">
-                        <span class="result-icon">❌</span>
+                    <div class="result-item result-item--wrong">
+                        <span class="result-icon"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span>
                         <div class="result-info">
-                            <span class="result-label">Wrong Answers</span>
+                            <span class="result-label">Wrong answers</span>
                             <span class="result-value" id="wrongAnswers">0</span>
                         </div>
                     </div>
-                    <div class="result-item">
-                        <span class="result-icon">⏱️</span>
+                    <div class="result-item result-item--time">
+                        <span class="result-icon"><i class="fa-regular fa-clock" aria-hidden="true"></i></span>
                         <div class="result-info">
-                            <span class="result-label">Time Taken</span>
+                            <span class="result-label">Time taken</span>
                             <span class="result-value" id="timeTaken">00:00</span>
                         </div>
                     </div>
@@ -137,9 +148,11 @@
                 <button class="btn-finish" onclick="closeQuiz()">Finish</button>
             </div>
         </div>
+
+        <p class="page-footer">General Tinio National High School &middot; Smart Quiz System</p>
     </div>
 
-    <!-- Pause Overlay -->
+    <!-- Pause overlay (filled and shown by the page script) -->
     <div id="pauseOverlay" style="display: none;"></div>
 
 <script>
@@ -305,7 +318,7 @@
                    Please contact your teacher to add questions to this quiz.`,
             icon: 'error',
             confirmButtonText: 'OK',
-            confirmButtonColor: '#667eea'
+            confirmButtonColor: '#15803D'
         }).then(() => {
             disableRegistrationForm();
         });
@@ -408,7 +421,7 @@ function checkRegistrationOld(lrn, section) {
                     html: `
                         <p>You need to be registered for this quiz.</p>
                         <p>Please ask your teacher to add you to the student list.</p>
-                        <p style="color: #666; margin-top: 15px;">
+                        <p class="swal-note">
                             <strong>Current Quiz:</strong><br>
                             Grade ${quizData.grade_level}, Section: ${quizData.section_name || 'Any'}
                         </p>
@@ -553,7 +566,7 @@ function checkRegistrationOld(lrn, section) {
             isQuizPaused = true;
             showPausedScreen();
             Swal.fire({
-                title: '⏸️ Quiz Paused',
+                title: 'Quiz Paused',
                 text: 'The teacher has paused the quiz. Please wait...',
                 icon: 'info',
                 confirmButtonText: 'OK',
@@ -564,7 +577,7 @@ function checkRegistrationOld(lrn, section) {
             isQuizPaused = false;
             hidePausedScreen();
             Swal.fire({
-                title: '▶️ Quiz Resumed',
+                title: 'Quiz Resumed',
                 text: 'The quiz has been resumed. You can continue now.',
                 icon: 'success',
                 timer: 2000,
@@ -587,7 +600,7 @@ function checkRegistrationOld(lrn, section) {
         overlay.style.display = 'block';
         overlay.innerHTML = `
             <div class="pause-modal">
-                <div class="pause-icon">⏸️</div>
+                <div class="pause-icon"><i class="fa-solid fa-pause" aria-hidden="true"></i></div>
                 <h2>Quiz Paused</h2>
                 <p>The teacher has paused the quiz. Please wait for further instructions.</p>
                 <div class="pause-timer">Waiting for teacher to resume...</div>
@@ -608,13 +621,13 @@ function checkRegistrationOld(lrn, section) {
 
     function showQuizNotStartedPopup() {
         Swal.fire({
-            title: '⏸️ Quiz Not Started',
+            title: 'Quiz Not Started',
             html: `
-                <div style="text-align: center; padding: 10px;">
-                    <p style="margin-bottom: 15px; font-size: 16px;">
+                <div>
+                    <p class="swal-lead">
                         This quiz session has not been started by the teacher yet.
                     </p>
-                    <p style="color: #7a8a99; font-size: 14px;">
+                    <p class="swal-note">
                         Please wait for the teacher to start the session. 
                         The page will automatically refresh when the quiz starts.
                     </p>
@@ -622,7 +635,7 @@ function checkRegistrationOld(lrn, section) {
             `,
             icon: 'warning',
             confirmButtonText: 'OK',
-            confirmButtonColor: '#667eea',
+            confirmButtonColor: '#15803D',
             allowOutsideClick: false,
             backdrop: true
         });
@@ -662,8 +675,7 @@ function checkRegistrationOld(lrn, section) {
             showCancelButton: true,
             confirmButtonText: 'Yes, Continue',
             cancelButtonText: 'Start Over',
-            confirmButtonColor: '#667eea',
-            cancelButtonColor: '#718096'
+            confirmButtonColor: '#15803D'
         }).then((result) => {
             if (result.isConfirmed) {
                 studentData = progress.studentData;
@@ -718,7 +730,7 @@ function checkRegistrationOld(lrn, section) {
         if (allQuestions.length === 0) {
             document.getElementById('questionText').textContent = 'No questions available.';
             document.getElementById('answerOptions').innerHTML = `
-                <div style="text-align: center; padding: 40px; color: #718096;">
+                <div class="no-questions">
                     <p>No questions found in this quiz.</p>
                     <p>Please contact your teacher.</p>
                 </div>
@@ -766,7 +778,6 @@ function checkRegistrationOld(lrn, section) {
             textarea.className = 'text-answer';
             textarea.placeholder = 'Type your answer here...';
             textarea.rows = 4;
-            textarea.style.cssText = 'width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 16px; resize: vertical;';
             
             textarea.oninput = function() {
                 if (!isQuizPaused && !isQuizStopped) {
@@ -867,8 +878,7 @@ function checkRegistrationOld(lrn, section) {
                 html: `You have <strong>${totalQuestions - answeredQuestions}</strong> unanswered questions.<br>Are you sure you want to submit?`,
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#e53e3e',
-                cancelButtonColor: '#718096',
+                confirmButtonColor: '#DC2626',
                 confirmButtonText: 'Yes, Submit Anyway',
                 cancelButtonText: 'Continue Quiz'
             }).then((result) => {
@@ -887,8 +897,7 @@ function checkRegistrationOld(lrn, section) {
             text: 'Are you sure you want to submit your answers?',
             icon: 'question',
             showCancelButton: true,
-            confirmButtonColor: '#27ae60',
-            cancelButtonColor: '#718096',
+            confirmButtonColor: '#15803D',
             confirmButtonText: 'Yes, Submit',
             cancelButtonText: 'Cancel'
         }).then((result) => {
@@ -1088,7 +1097,7 @@ function processSubmission() {
             `,
             icon: 'success',
             confirmButtonText: 'Close',
-            confirmButtonColor: '#667eea'
+            confirmButtonColor: '#15803D'
         }).then(() => {
             window.close();
         });
@@ -1137,20 +1146,8 @@ function processSubmission() {
 
     function showConfetti() {
         const confetti = document.createElement('div');
-        confetti.style.cssText = `
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1000;
-            font-size: 50px;
-            text-align: center;
-            padding-top: 20%;
-            animation: fadeOut 2s forwards;
-        `;
-        confetti.innerHTML = '🎉';
+        confetti.className = 'celebration';
+        confetti.innerHTML = '<span class="celebration-badge"><i class="fa-solid fa-trophy" aria-hidden="true"></i> Excellent work!</span>';
         
         document.body.appendChild(confetti);
         setTimeout(() => {

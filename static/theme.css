@@ -295,6 +295,13 @@ textarea {
     font-size: var(--text-base);
 }
 
+.ui-btn--sm {
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    font-size: 13px;
+    border-radius: var(--radius-sm);
+}
+
 .ui-btn--block {
     width: 100%;
 }
@@ -438,6 +445,12 @@ html:root {
     --swal2-timer-progress-bar-background: var(--color-primary-ring);
 }
 
+/* Keep alerts above the app's own pop-ups (those go up to 10000),
+   so messages such as "Missing information" are never hidden behind them */
+.swal2-container {
+    z-index: 12000;
+}
+
 .swal2-popup {
     font-family: var(--font-sans);
 }
@@ -449,4 +462,9 @@ html:root {
 
 .swal2-styled {
     font-weight: 600;
+}
+
+/* "Loading..." spinner in brand green instead of the library blue */
+.swal2-popup .swal2-loader {
+    border-color: var(--color-primary) transparent var(--color-primary) transparent;
 }

@@ -3,84 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GTNHS Smart Quiz System</title>
+    <meta name="theme-color" content="#143D33">
+    <title>Retrieval - GTNHS Smart Quiz System</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/gtnhs-logo-64.png') }}">
+    <link rel="preload" href="{{ url_for('static', filename='fonts/plus-jakarta-sans/plus-jakarta-sans-latin-wght.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='retrieval.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='sweetalert2.min.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
-
-    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/Gtnhs logo.png') }}">
-
-
-    
-   
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app-shell.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='retrieval.css') }}">
 </head>
-<body>
+<body class="app-page retrieval-page">
 
     <script src="{{ url_for('static', filename='js/sweetalert2.all.min.js') }}"></script>
 
-    <div class="header">GENERAL TINIO NATIONAL HIGH SCHOOL SMART QUIZ SYSTEM</div>
+    <header class="header">
+        <div class="header-title">
+            <span class="header-eyebrow">General Tinio National High School</span>
+            <h1 class="header-page">Retrieval</h1>
+        </div>
+        <span class="header-chip"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Teacher</span>
+    </header>
 
-    <div class="sidebar">
+    <aside class="sidebar on-dark">
         <div class="logo-section">
-            <div class="logo-icon">QZ</div>
-            <div class="logo-text">SMART QUIZ</div>
+            <img class="logo-icon" src="{{ url_for('static', filename='images/gtnhs-logo-128.png') }}" alt="" width="44" height="44">
+            <div class="logo-text">Smart Quiz<small>Teacher portal</small></div>
         </div>
 
+        <p class="nav-label">Menu</p>
         <form action="/menu_action" method="POST" id="menuForm">
             <button type="submit" name="menu" value="dashboard" class="menu-item">
-             <i class="fa-solid fa-chart-bar"></i> DASHBOARD</button>
+                <i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span>Dashboard</span></button>
             <button type="submit" name="menu" value="create_quiz" class="menu-item">
-             <i class="fa-solid fa-plus"></i>CREATE QUIZ</button>
+                <i class="fa-solid fa-plus" aria-hidden="true"></i><span>Create quiz</span></button>
             <button type="submit" name="menu" value="session" class="menu-item">
-             <i class="fa-solid fa-display"></i>SESSION</button>
-            <button type="submit" name="menu" value="retrieval" class="menu-item active">
-             <i class="fa-regular fa-file-zipper"></i></i>RETRIEVAL</button>
+                <i class="fa-solid fa-display" aria-hidden="true"></i><span>Session</span></button>
+            <button type="submit" name="menu" value="retrieval" class="menu-item active" aria-current="page">
+                <i class="fa-regular fa-file-zipper" aria-hidden="true"></i><span>Retrieval</span></button>
         </form>
 
-        <button class="menu-item" id="logoutButton">Logout</button>
-    </div>
+        <button class="menu-item" id="logoutButton">
+            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Log out</span></button>
+    </aside>
 
     <main class="main-content">
         <div class="content-box">
-            <div class="top-controls">
-                
-                <div class="filter-controls">
-            <!--        <select class="filter-select" id="statusFilter">
-                        <option value="">All Status</option>
-                        <option value="archived">Archived</option>
-                        <option value="completed">Completed</option>
-                        <option value="draft">Draft</option>
-                    </select>-->
-                    <button class="btn-trash-bin" id="openTrashBtn">
-                        <span style="font-size: 20px;">🗑️</span>
-                        <span>Trash Bin</span>
-                        <span class="trash-count" id="trashCount">0</span>
-                    </button>
-                </div>
-            </div>
-
             <div class="page-header">
-                <h2>Archived Quizzes</h2>
-                <p class="page-description">Manage your archived and completed quizzes. Move to trash or restore from trash bin.</p>
+                <div>
+                    <h2>Archived quizzes</h2>
+                    <p class="page-description">Manage your archived and completed quizzes. Restore them to the Session page, or move them to the trash bin.</p>
+                </div>
+                <button class="btn-trash-bin" id="openTrashBtn">
+                    <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                    <span>Trash bin</span>
+                    <span class="trash-count" id="trashCount">0</span>
+                </button>
             </div>
 
             <div class="stats-bar">
                 <div class="stat-item">
-                    <div class="stat-number" id="totalQuizzes">0</div>
-                    <div class="stat-label">Total Quizzes</div>
+                    <div class="stat-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></div>
+                    <div class="stat-body">
+                        <div class="stat-label">Total quizzes</div>
+                        <div class="stat-number" id="totalQuizzes">0</div>
+                    </div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-number" id="archivedCount">0</div>
-                    <div class="stat-label">Archived</div>
+                    <div class="stat-icon"><i class="fa-solid fa-box-archive" aria-hidden="true"></i></div>
+                    <div class="stat-body">
+                        <div class="stat-label">Archived</div>
+                        <div class="stat-number" id="archivedCount">0</div>
+                    </div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-number" id="completedCount">0</div>
-                    <div class="stat-label">Completed</div>
+                    <div class="stat-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+                    <div class="stat-body">
+                        <div class="stat-label">Completed</div>
+                        <div class="stat-number" id="completedCount">0</div>
+                    </div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-number" id="draftCount">0</div>
-                    <div class="stat-label">Drafts</div>
+                    <div class="stat-icon"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></div>
+                    <div class="stat-body">
+                        <div class="stat-label">Drafts</div>
+                        <div class="stat-number" id="draftCount">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="top-controls">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="text" class="search-input" id="searchBox" placeholder="Search archived quizzes..." aria-label="Search archived quizzes">
+                </div>
+                <div class="filter-controls">
+                    <select class="filter-select" id="statusFilter" aria-label="Filter by type">
+                        <option value="">All Status</option>
+                        <option value="completed">Completed</option>
+                        <option value="draft">Draft</option>
+                    </select>
                 </div>
             </div>
 
@@ -94,22 +117,23 @@
     </main>
 
     <div id="trashModal" class="trash-modal">
-        <div class="trash-modal-content">
+        <div class="trash-modal-content" role="dialog" aria-modal="true" aria-labelledby="trashModalTitle">
             <div class="trash-modal-header">
-                <h2><span style="font-size: 28px;">🗑️</span> Trash Bin</h2>
+                <h2 id="trashModalTitle"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Trash bin</h2>
                 <div class="trash-stats">
-              <!--      <span class="trash-items-count" id="trashItemsCount">0 items</span> -->
-                    <span class="close-modal" id="closeTrashModal">&times;</span>
+                    <span class="trash-items-count" id="trashItemsCount">0 items</span>
+                    <button class="close-modal" id="closeTrashModal" aria-label="Close">&times;</button>
                 </div>
             </div>
-            
+
             <div class="trash-controls">
-                <input type="text" class="trash-search-box" id="trashSearchBox" placeholder="🔍 Search deleted quizzes...">
-         <!--       <button class="btn-clear-all" onclick="clearAllTrash()" style="background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);;" id="clearAllBtn" disabled>
-                    🗑️ Clear All
-                </button> -->
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="text" class="trash-search-box" id="trashSearchBox" placeholder="Search deleted quizzes..." aria-label="Search deleted quizzes">
+                </div>
+                <p class="trash-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Quizzes deleted from here are removed forever, together with their questions and student results.</p>
             </div>
-            
+
             <div id="trashContainer">
                 <div class="loading">
                     <div class="spinner"></div>
@@ -119,8 +143,9 @@
         </div>
     </div>
 
-    <!-- <button class="btn btn-restore" onclick="retrieveFromTrash(${quiz.quiz_id})">↩️ Restore
-     </button>-->
+    <!-- Kept from the previous layout (disabled features):
+         <button class="btn-clear-all" onclick="clearAllTrash()" id="clearAllBtn" disabled>Clear All</button>
+         <button class="btn btn-restore" onclick="retrieveFromTrash(${quiz.quiz_id})">Restore</button> -->
 
       <script>
 let archivedQuizzes = [];
@@ -152,7 +177,7 @@ function addMissingElements() {
             const searchBox = document.createElement('div');
             searchBox.className = 'search-box';
             searchBox.innerHTML = `
-                <input type="text" class="search-input" id="searchBox" placeholder="🔍 Search archived quizzes...">
+                <input type="text" class="search-input" id="searchBox" placeholder="Search archived quizzes...">
             `;
             topControls.insertBefore(searchBox, topControls.firstChild);
         }
@@ -292,9 +317,9 @@ function loadArchivedQuizzes() {
                 // Show error message
                 container.innerHTML = `
                     <div class="empty-state">
-                        <div class="empty-state-icon">⚠️</div>
-                        <div class="empty-state-text">Error Loading Quizzes</div>
-                        <p style="color: #e53e3e; margin-top: 10px;">
+                        <div class="empty-state-icon empty-state-icon--error"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
+                        <div class="empty-state-title">Error Loading Quizzes</div>
+                        <p class="empty-state-text">
                             ${data.message || 'Failed to load archived quizzes'}
                         </p>
                     </div>
@@ -307,9 +332,9 @@ function loadArchivedQuizzes() {
             
             container.innerHTML = `
                 <div class="empty-state">
-                    <div class="empty-state-icon">⚠️</div>
-                    <div class="empty-state-text">Connection Error</div>
-                    <p style="color: #e53e3e; margin-top: 10px;">
+                    <div class="empty-state-icon empty-state-icon--error"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
+                    <div class="empty-state-title">Connection Error</div>
+                    <p class="empty-state-text">
                         Failed to connect to server. Please check your internet connection.
                     </p>
                 </div>
@@ -374,9 +399,9 @@ function displayArchivedQuizzes(quizzes) {
     if (!quizzes || quizzes.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
-                <div class="empty-state-icon">📚</div>
-                <div class="empty-state-text">No Archived Quizzes</div>
-                <p style="color: #7a8a99; margin-top: 10px;">
+                <div class="empty-state-icon"><i class="fa-solid fa-box-archive" aria-hidden="true"></i></div>
+                <div class="empty-state-title">No archived quizzes</div>
+                <p class="empty-state-text">
                     Archived quizzes will appear here when you archive them from the Session page.<br>
                     <small>Use the "Archive" button on quiz cards in the Session page.</small>
                 </p>
@@ -390,7 +415,7 @@ function displayArchivedQuizzes(quizzes) {
         const quizType = (quiz.student_count || 0) > 0 ? 'completed' : 'draft';
         const typeText = quizType === 'completed' ? 'COMPLETED' : 'DRAFT';
         const typeClass = quizType === 'completed' ? 'type-completed' : 'type-draft';
-        const typeIcon = quizType === 'completed' ? '✅' : '📝';
+        const typeIcon = quizType === 'completed' ? '<i class="fa-solid fa-circle-check" aria-hidden="true"></i>' : '<i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>';
         
         // FIXED: Use the correct API endpoint for moving from Archive to Trash
         return `
@@ -402,15 +427,15 @@ function displayArchivedQuizzes(quizzes) {
                 </div>
                 <div class="quiz-details">
                     <div class="detail-item">
-                        <span class="detail-icon">📚</span>
+                        <span class="detail-icon"><i class="fa-solid fa-book" aria-hidden="true"></i></span>
                         <span>${escapeHtml(quiz.subject_name || 'No Subject')}</span>
                     </div>
                     <div class="detail-item">
-                        <span class="detail-icon">👥</span>
+                        <span class="detail-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
                         <span>${escapeHtml(quiz.section_name || 'No Section')}</span>
                     </div>
                     <div class="detail-item">
-                        <span class="detail-icon">🎓</span>
+                        <span class="detail-icon"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
                         <span>Grade ${escapeHtml(quiz.grade_level || 'N/A')}</span>
                     </div>
                     <div class="detail-item">
@@ -418,7 +443,7 @@ function displayArchivedQuizzes(quizzes) {
                         <span>${quizType === 'completed' ? 'Completed Session' : 'Draft Quiz'}</span>
                     </div>
                     <div class="detail-item">
-                        <span class="detail-icon">👨‍🎓</span>
+                        <span class="detail-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
                         <span>${quiz.student_count || 0} students</span>
                     </div>
                 </div>
@@ -430,11 +455,11 @@ function displayArchivedQuizzes(quizzes) {
             </div>
             <div class="button-group">
                 <button class="btn btn-retrieve" onclick="retrieveQuiz(${quiz.quiz_id}, '${quizType}')">
-                    ${quizType === 'completed' ? '📊 Restore' : '📊 Restore'}
+                    ${quizType === 'completed' ? '<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Restore' : '<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Restore'}
                 </button>
                 <!-- FIXED: Changed from moveToTrash() to moveToTrashFromArchive() -->
                 <button class="btn btn-move" onclick="moveToTrashFromArchive(${quiz.quiz_id})">
-                    🗑️ Move to Trash
+                    <i class="fa-regular fa-trash-can" aria-hidden="true"></i> Move to trash
                 </button>
             </div>
         </div>
@@ -449,8 +474,7 @@ function moveToTrashFromArchive(quizId) {
         text: 'This quiz will be moved to trash bin. You can restore it later from trash.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#e53e3e',
-        cancelButtonColor: '#95a5a6',
+        confirmButtonColor: '#DC2626',
         confirmButtonText: 'Yes, Move to Trash',
         cancelButtonText: 'Cancel',
         reverseButtons: true
@@ -511,8 +535,7 @@ function retrieveQuiz(quizId, quizType) {
         text: confirmText,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#48bb78',
-        cancelButtonColor: '#718096',
+        confirmButtonColor: '#15803D',
         confirmButtonText: confirmButton,
         cancelButtonText: 'Cancel'
     }).then((result) => {
@@ -578,9 +601,9 @@ function loadDeletedQuizzes() {
                 
                 container.innerHTML = `
                     <div class="empty-state">
-                        <div class="empty-state-icon">⚠️</div>
-                        <div class="empty-state-text">Error Loading Trash</div>
-                        <p style="color: #e53e3e; margin-top: 10px;">
+                        <div class="empty-state-icon empty-state-icon--error"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
+                        <div class="empty-state-title">Error Loading Trash</div>
+                        <p class="empty-state-text">
                             ${data.message || 'Failed to load deleted quizzes'}
                         </p>
                     </div>
@@ -593,9 +616,9 @@ function loadDeletedQuizzes() {
             
             container.innerHTML = `
                 <div class="empty-state">
-                    <div class="empty-state-icon">⚠️</div>
-                    <div class="empty-state-text">Connection Error</div>
-                    <p style="color: #e53e3e; margin-top: 10px;">
+                    <div class="empty-state-icon empty-state-icon--error"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
+                    <div class="empty-state-title">Connection Error</div>
+                    <p class="empty-state-text">
                         Failed to load trash bin. Please check your connection.
                     </p>
                 </div>
@@ -624,9 +647,9 @@ function displayDeletedQuizzes(quizzes) {
     if (!quizzes || quizzes.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
-                <div class="empty-state-icon">🗑️</div>
-                <div class="empty-state-text">Trash Bin is Empty</div>
-                <p style="color: #7a8a99; margin-top: 10px;">
+                <div class="empty-state-icon"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></div>
+                <div class="empty-state-title">Trash bin is empty</div>
+                <p class="empty-state-text">
                     Deleted quizzes will appear here.
                 </p>
             </div>
@@ -643,23 +666,23 @@ function displayDeletedQuizzes(quizzes) {
                 </div>
                 <div class="quiz-details">
                     <div class="detail-item">
-                        <span class="detail-icon">📚</span>
+                        <span class="detail-icon"><i class="fa-solid fa-book" aria-hidden="true"></i></span>
                         <span>${escapeHtml(quiz.subject_name || 'No Subject')}</span>
                     </div>
                     <div class="detail-item">
-                        <span class="detail-icon">👥</span>
+                        <span class="detail-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
                         <span>${escapeHtml(quiz.section_name || 'No Section')}</span>
                     </div>
                     <div class="detail-item">
-                        <span class="detail-icon">🎓</span>
+                        <span class="detail-icon"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
                         <span>Grade ${escapeHtml(quiz.grade_level || 'N/A')}</span>
                     </div>
                     <div class="detail-item">
-                        <span class="detail-icon">🗑️</span>
+                        <span class="detail-icon"><i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i></span>
                         <span>Deleted: ${formatDate(quiz.formatted_deleted_at || quiz.deleted_at) || 'N/A'}</span>
                     </div>
                     <div class="detail-item">
-                        <span class="detail-icon">👨‍🎓</span>
+                        <span class="detail-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
                         <span>${quiz.student_count || 0} students</span>
                     </div>
                 </div>
@@ -669,7 +692,7 @@ function displayDeletedQuizzes(quizzes) {
             </div>
             <div class="button-group">
                 <button class="btn btn-delete-permanent" onclick="deletePermanentlyFromTrash(${quiz.quiz_id})">
-                    🗑️ Delete Forever
+                    <i class="fa-solid fa-trash" aria-hidden="true"></i> Delete forever
                 </button>
             </div>
         </div>
@@ -683,8 +706,7 @@ function retrieveFromTrash(quizId) {
         text: 'This will restore the quiz from trash bin back to Session page.',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#48bb78',
-        cancelButtonColor: '#718096',
+        confirmButtonColor: '#15803D',
         confirmButtonText: 'Yes, Restore It',
         cancelButtonText: 'Cancel'
     }).then((result) => {
@@ -730,26 +752,25 @@ function deletePermanentlyFromTrash(quizId, quizTitle) {
     Swal.fire({
         title: 'Delete Everything?',
         html: `
-            <div style="text-align: left; padding: 10px;">
+            <div class="swal-text-left">
                 <p><strong>Quiz:</strong> ${escapeHtml(quizTitle)}</p>
                 <p><strong>This will PERMANENTLY delete:</strong></p>
                 <ul>
-                    <li>✓ The quiz itself</li>
-                    <li>✓ All questions and answers</li>
-                    <li>✓ All student attempts</li>
-                    <li>✓ All student registrations for this quiz</li>
-                    <li>✓ Subject (if not used elsewhere)</li>
-                    <li>✓ Section (if not used elsewhere)</li>
+                    <li>The quiz itself</li>
+                    <li>All questions and answers</li>
+                    <li>All student attempts</li>
+                    <li>All student registrations for this quiz</li>
+                    <li>Subject (if not used elsewhere)</li>
+                    <li>Section (if not used elsewhere)</li>
                 </ul>
-                <p style="color: #e53e3e; margin-top: 15px;">
+                <p class="swal-warning-text">
                     <strong>Warning:</strong> This cannot be undone!
                 </p>
             </div>
         `,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#e53e3e',
-        cancelButtonColor: '#95a5a6',
+        confirmButtonColor: '#DC2626',
         confirmButtonText: 'Yes, Delete Everything',
         cancelButtonText: 'Cancel',
         reverseButtons: true,
@@ -768,12 +789,12 @@ function deletePermanentlyFromTrash(quizId, quizTitle) {
                     Swal.fire({
                         title: 'Completely Deleted!',
                         html: `
-                            <div style="text-align: left;">
+                            <div class="swal-text-left">
                                 <p>${data.message}</p>
                                 ${data.cleanup_log ? `
-                                    <div style="margin-top: 15px; background: #f8f9fa; padding: 10px; border-radius: 5px;">
+                                    <div class="swal-cleanup">
                                         <strong>Cleanup performed:</strong>
-                                        <ul style="margin: 5px 0 0 15px;">
+                                        <ul>
                                             ${data.cleanup_log.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
                                         </ul>
                                     </div>
@@ -898,8 +919,7 @@ function logout() {
         text: "Are you sure you want to logout?",
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#d33",
-        cancelButtonColor: "#3085d6",
+        confirmButtonColor: "#DC2626",
         confirmButtonText: "Logout",
         cancelButtonText: "Cancel",
         reverseButtons: true

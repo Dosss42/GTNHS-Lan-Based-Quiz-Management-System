@@ -3,185 +3,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GTNHS Smart Quiz System</title>
-    
-    <link rel="stylesheet" href="{{ url_for('static', filename='session.css') }}">
+    <meta name="theme-color" content="#143D33">
+    <title>Sessions - GTNHS Smart Quiz System</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/gtnhs-logo-64.png') }}">
+    <link rel="preload" href="{{ url_for('static', filename='fonts/plus-jakarta-sans/plus-jakarta-sans-latin-wght.woff2') }}" as="font" type="font/woff2" crossorigin>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='sweetalert2.min.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
-    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/Gtnhs logo.png') }}">
-    
-    <style>
-        /* Additional styles */
-        .student-row-new {
-            animation: highlightPulse 2s ease-in-out;
-            background-color: rgba(52, 152, 219, 0.1) !important;
-            border-left: 4px solid #3498db !important;
-        }
-        
-        @keyframes highlightPulse {
-            0% { background-color: rgba(52, 152, 219, 0.2); }
-            50% { background-color: rgba(52, 152, 219, 0.1); }
-            100% { background-color: rgba(52, 152, 219, 0.05); }
-        }
-        
-        .attempt-badge {
-            display: inline-block;
-            padding: 2px 8px;
-            background: #e8f4fc;
-            color: #2980b9;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 600;
-            min-width: 40px;
-            text-align: center;
-        }
-        
-        .btn-simple-retake {
-            background: #9b59b6;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            padding: 6px 12px;
-            cursor: pointer;
-            font-size: 12px;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-        
-        .btn-simple-retake:hover {
-            background: #8e44ad;
-        }
-        
-        .upload-message {
-            padding: 10px 15px;
-            border-radius: 5px;
-            margin-bottom: 15px;
-            display: none;
-        }
-        
-        .upload-message.success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-        
-        .upload-message.error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-        
-        .upload-message.info {
-            background: #d1ecf1;
-            color: #0c5460;
-            border: 1px solid #bee5eb;
-        }
-        
-        .csv-preview-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 12px;
-        }
-        
-        .csv-preview-table th,
-        .csv-preview-table td {
-            padding: 6px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
-        
-        .csv-preview-table th {
-            background: #f5f5f5;
-            font-weight: bold;
-        }
-        
-        .csv-preview-table tr:nth-child(even) {
-            background: #f9f9f9;
-        }
-        
-        /* Action buttons in session list */
-        .action-buttons-cell {
-            display: flex;
-            gap: 5px;
-            flex-wrap: wrap;
-        }
-        
-        .action-btn-small {
-            padding: 4px 10px;
-            border: none;
-            border-radius: 3px;
-            cursor: pointer;
-            font-size: 12px;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-        
-        .btn-view-small {
-            background: #17a2b8;
-            color: white;
-        }
-        
-        .btn-edit-small {
-            background: #28a745;
-            color: white;
-        }
-        
-        .btn-duplicate-small {
-            background: #6c757d;
-            color: white;
-        }
-        
-        .btn-archive-small {
-            background: #ea8902ff;
-            color: white;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app-shell.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='session.css') }}">
 </head>
-<body>
+<body class="app-page session-page">
 
     <script src="{{ url_for('static', filename='js/sweetalert2.all.min.js') }}"></script>
     <script src="{{ url_for('static', filename='js/qrcode.min.js') }}"></script>
 
-    <div class="header">GENERAL TINIO NATIONAL HIGH SCHOOL SMART QUIZ SYSTEM</div>
-    
-    <div class="sidebar">
-        <div class="logo-section">
-            <div class="logo-icon">QZ</div>
-            <div class="logo-text">SMART QUIZ</div>
+    <header class="header">
+        <div class="header-title">
+            <span class="header-eyebrow">General Tinio National High School</span>
+            <h1 class="header-page">Sessions</h1>
         </div>
-        <form action="/menu_action" method="POST" id="menuForm">
-            <button type="submit" name="menu" value="dashboard" class="menu-item ">
-             <i class="fa-solid fa-chart-bar"></i> DASHBOARD</button>
-            <button type="submit" name="menu" value="create_quiz" class="menu-item">
-             <i class="fa-solid fa-plus"></i>CREATE QUIZ</button>
-            <button type="submit" name="menu" value="session" class="menu-item active">
-             <i class="fa-solid fa-display"></i>SESSION</button>
-            <button type="submit" name="menu" value="retrieval" class="menu-item">
-             <i class="fa-regular fa-file-zipper"></i>RETRIEVAL</button>
-        </form>
-        <button class="menu-item" id="logoutButton">Logout</button>
-    </div>
+        <span class="header-chip"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Teacher</span>
+    </header>
 
-    <div class="main-content">
-        <!-- Session List View -->
-        <div class="session-container" id="sessionList">
+    <aside class="sidebar on-dark">
+        <div class="logo-section">
+            <img class="logo-icon" src="{{ url_for('static', filename='images/gtnhs-logo-128.png') }}" alt="" width="44" height="44">
+            <div class="logo-text">Smart Quiz<small>Teacher portal</small></div>
+        </div>
+
+        <p class="nav-label">Menu</p>
+        <form action="/menu_action" method="POST" id="menuForm">
+            <button type="submit" name="menu" value="dashboard" class="menu-item">
+                <i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span>Dashboard</span></button>
+            <button type="submit" name="menu" value="create_quiz" class="menu-item">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i><span>Create quiz</span></button>
+            <button type="submit" name="menu" value="session" class="menu-item active" aria-current="page">
+                <i class="fa-solid fa-display" aria-hidden="true"></i><span>Session</span></button>
+            <button type="submit" name="menu" value="retrieval" class="menu-item">
+                <i class="fa-regular fa-file-zipper" aria-hidden="true"></i><span>Retrieval</span></button>
+        </form>
+
+        <button class="menu-item" id="logoutButton">
+            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Log out</span></button>
+    </aside>
+
+    <main class="main-content">
+        <!-- Session list view -->
+        <section class="session-container" id="sessionList">
             <div class="session-header">
-                <div class="session-title">Quiz Sessions</div>
-                <button class="refresh-btn" onclick="loadQuizzesFromDB()">🔄 Refresh</button>
+                <div>
+                    <h2 class="session-title">Quiz sessions</h2>
+                    <p class="session-subtitle">Open a quiz to start it, share the join QR code and follow your students live.</p>
+                </div>
+                <button class="refresh-btn s-btn s-btn--secondary" onclick="loadQuizzesFromDB()">
+                    <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Refresh
+                </button>
             </div>
 
             <div class="filter-section">
-                <input type="text" class="filter-input" placeholder="Search by title, subject, or topic..." id="searchInput">
-                <select class="filter-input" id="gradeFilter">
+                <div class="filter-search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="text" class="filter-input" placeholder="Search by title, subject, section or topic..." id="searchInput" aria-label="Search quizzes">
+                </div>
+                <select class="filter-input" id="gradeFilter" aria-label="Filter by grade">
                     <option value="">All Grades</option>
                     <option value="7">Grade 7</option>
                     <option value="8">Grade 8</option>
                     <option value="9">Grade 9</option>
                     <option value="10">Grade 10</option>
                 </select>
-                <select class="filter-input" id="statusFilter">
+                <select class="filter-input" id="statusFilter" aria-label="Filter by status">
                     <option value="">All Status</option>
                     <option value="draft">Draft</option>
                     <option value="active">Active</option>
@@ -191,40 +84,42 @@
             </div>
 
             <div class="quiz-table">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Quiz Title</th>
-                            <th>Subject</th>
-                            <th>Section</th>
-                            <th>Topic</th>
-                            <th>Grade Level</th>
-                            <th>Date Created</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="quizTableBody">
-                        <!-- Data will be populated here -->
-                    </tbody>
-                </table>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Quiz title</th>
+                                <th>Subject</th>
+                                <th>Section</th>
+                                <th>Topic</th>
+                                <th>Grade</th>
+                                <th>Created</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quizTableBody">
+                            <!-- Data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </div>
+        </section>
 
-        <!-- Quiz Detail View -->
-        <div class="detail-container" id="quizDetail">
+        <!-- Quiz detail view -->
+        <section class="detail-container" id="quizDetail">
             <div class="detail-header">
-                <button class="back-btn" onclick="backToList()">← Back to Sessions</button>
+                <button class="back-btn" onclick="backToList()">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to sessions
+                </button>
                 <div class="action-buttons" id="actionButtonsContainer">
-                    <button class="start-quiz-btn" onclick="startQuiz()" id="startBtn">Start Quiz</button>
-                    <button class="pause-quiz-btn" onclick="pauseQuiz()" id="pauseBtn" style="display:none;">Pause Quiz</button>
-                    <button class="resume-quiz-btn" onclick="resumeQuiz()" id="resumeBtn" style="display:none;">Resume Quiz</button>
-                    <button class="stop-quiz-btn" onclick="stopQuiz()" id="stopBtn" style="display:none;">Stop Quiz</button>
-                    <button class="archive-quiz-btn" onclick="archiveQuiz(currentQuiz.quiz_id)" id="archiveBtn" style="display:none;">Archive Quiz</button>
-                    <button class="action-btn btn-qr" onclick="generateQR(currentQuiz.quiz_id)">Generate QR Code</button>
-                    <button class="btn-simple-retake" onclick="showSimpleRetakeOptions()" id="retakeSettingsBtn">
-                        <i class="fa-solid fa-redo"></i> Retake Settings
-                    </button>
+                    <button class="start-quiz-btn" onclick="startQuiz()" id="startBtn"><i class="fa-solid fa-play" aria-hidden="true"></i> Start quiz</button>
+                    <button class="pause-quiz-btn" onclick="pauseQuiz()" id="pauseBtn" style="display:none;"><i class="fa-solid fa-pause" aria-hidden="true"></i> Pause quiz</button>
+                    <button class="resume-quiz-btn" onclick="resumeQuiz()" id="resumeBtn" style="display:none;"><i class="fa-solid fa-play" aria-hidden="true"></i> Resume quiz</button>
+                    <button class="stop-quiz-btn" onclick="stopQuiz()" id="stopBtn" style="display:none;"><i class="fa-solid fa-stop" aria-hidden="true"></i> Stop quiz</button>
+                    <button class="archive-quiz-btn" onclick="archiveQuiz(currentQuiz.quiz_id)" id="archiveBtn" style="display:none;"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Archive quiz</button>
+                    <button class="action-btn btn-qr" onclick="generateQR(currentQuiz.quiz_id)"><i class="fa-solid fa-qrcode" aria-hidden="true"></i> Show join QR code</button>
+                    <button class="btn-simple-retake" onclick="showSimpleRetakeOptions()" id="retakeSettingsBtn"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Retake settings</button>
                 </div>
             </div>
 
@@ -232,105 +127,135 @@
                 <!-- Quiz metadata will be populated here -->
             </div>
 
-            <div class="questions-section">
-                <div class="section-header-detail">EASY Questions</div>
-                <div id="easyQuestions">
-                    <!-- Questions will be populated here -->
-                </div>
-            </div>
-
-            <div class="questions-section">
-                <div class="section-header-detail">MEDIUM Questions</div>
-                <div id="mediumQuestions">
-                    <!-- Questions will be populated here -->
-                </div>
-            </div>
-
-            <div class="questions-section">
-                <div class="section-header-detail">HARD Questions</div>
-                <div id="hardQuestions">
-                    <!-- Questions will be populated here -->
-                </div>
-            </div>
-
-            <!-- Students Section -->
-            <div class="students-section">
+            <!-- Students -->
+            <div class="students-section detail-card">
                 <div class="section-header-detail">
-                    <span>Registered Students</span>
-                    <span class="student-count" id="studentCount">(0 students)</span>
+                    <div class="section-heading">
+                        <h3><i class="fa-solid fa-users" aria-hidden="true"></i> Registered students</h3>
+                        <span class="student-count" id="studentCount">(0 students)</span>
+                    </div>
                     <div class="student-actions">
                         <button class="upload-students-btn" onclick="showUploadModal()" title="Add Students">
-                            <i class="fa-solid fa-user-plus"></i> Add Students
+                            <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add students
                         </button>
                         <button class="generate-report-btn" onclick="showSimpleReportModal()" title="Generate Report">
-                            <i class="fa-solid fa-file-export"></i> Generate Report
+                            <i class="fa-solid fa-file-export" aria-hidden="true"></i> Generate report
                         </button>
-                        <button class="refresh-students-btn" onclick="refreshStudentData()" title="Refresh List">
+                        <button class="refresh-students-btn" onclick="refreshStudentData()" title="Refresh List" aria-label="Refresh student list">
                             <i class="fa-solid fa-arrows-rotate"></i>
                         </button>
                     </div>
                 </div>
-                
-                <div id="uploadStatusMessage" class="upload-message"></div>
-                
-                <table class="student-table">
-                    <thead>
-                        <tr>
-                            <th>LRN</th>
-                            <th>Name</th>
-                            <th>Grade</th>
-                            <th>Section</th>
-                            <th>Status</th>
-                            <th>Attempts</th>
-                            <th>Score</th>
-                            <th>Time Taken</th>
-                        </tr>
-                    </thead>
-                    <tbody id="studentTableBody">
-                        <!-- Students will be populated here -->
-                    </tbody>
-                </table>
+
+                <div id="uploadStatusMessage" class="upload-message" role="status"></div>
+
+                <div class="table-scroll">
+                    <table class="student-table">
+                        <thead>
+                            <tr>
+                                <th>LRN</th>
+                                <th>Name</th>
+                                <th>Grade</th>
+                                <th>Section</th>
+                                <th>Status</th>
+                                <th>Attempts</th>
+                                <th>Score</th>
+                                <th>Time taken</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody">
+                            <!-- Students will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
-            <div class="leaderboard-section">
-                <div class="section-header-detail">Leaderboard</div>
-                <table class="leaderboard-table">
-                    <thead>
-                        <tr>
-                            <th>Rank</th>
-                            <th>Name</th>
-                            <th>Score</th>
-                            <th>Time</th>
-                            <th>Attempts</th>
-                        </tr>
-                    </thead>
-                    <tbody id="leaderboardBody">
-                        <!-- Leaderboard will be populated here -->
-                    </tbody>
-                </table>
+            <!-- Leaderboard -->
+            <div class="leaderboard-section detail-card">
+                <div class="section-header-detail">
+                    <div class="section-heading">
+                        <h3><i class="fa-solid fa-trophy" aria-hidden="true"></i> Leaderboard</h3>
+                        <span class="section-chip">Top 10</span>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Name</th>
+                                <th>Score</th>
+                                <th>Time</th>
+                                <th>Attempts</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardBody">
+                            <!-- Leaderboard will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </div>
-    </div>
 
-    <!-- QR Code Modal -->
+            <!-- Questions -->
+            <div class="questions-section detail-card level-easy">
+                <div class="section-header-detail">
+                    <div class="section-heading">
+                        <span class="level-icon"><i class="fa-solid fa-seedling" aria-hidden="true"></i></span>
+                        <h3>Easy questions</h3>
+                    </div>
+                </div>
+                <div id="easyQuestions" class="question-list">
+                    <!-- Questions will be populated here -->
+                </div>
+            </div>
+
+            <div class="questions-section detail-card level-medium">
+                <div class="section-header-detail">
+                    <div class="section-heading">
+                        <span class="level-icon"><i class="fa-solid fa-tree" aria-hidden="true"></i></span>
+                        <h3>Medium questions</h3>
+                    </div>
+                </div>
+                <div id="mediumQuestions" class="question-list">
+                    <!-- Questions will be populated here -->
+                </div>
+            </div>
+
+            <div class="questions-section detail-card level-hard">
+                <div class="section-header-detail">
+                    <div class="section-heading">
+                        <span class="level-icon"><i class="fa-solid fa-mountain" aria-hidden="true"></i></span>
+                        <h3>Hard questions</h3>
+                    </div>
+                </div>
+                <div id="hardQuestions" class="question-list">
+                    <!-- Questions will be populated here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- QR code modal -->
     <div class="qr-modal" id="qrModal">
-        <div class="qr-content">
-            <h2>Scan to Join Quiz</h2>
+        <div class="qr-content" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+            <span class="qr-badge"><i class="fa-solid fa-qrcode" aria-hidden="true"></i> Join quiz</span>
+            <h2 id="qrModalTitle">Scan to join quiz</h2>
+            <p class="qr-help">Students scan this code with their phone camera, or open the link below.</p>
             <div id="qrcode"></div>
             <p id="quizUrl"></p>
             <div class="qr-actions">
-                <button class="btn-secondary" onclick="copyQuizUrl()">Copy URL</button>
-                <button class="close-qr-btn" onclick="closeQRModal()">Close</button>
+                <button class="btn-secondary s-btn s-btn--secondary" onclick="copyQuizUrl()"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy URL</button>
+                <button class="close-qr-btn s-btn s-btn--primary" onclick="closeQRModal()">Close</button>
             </div>
         </div>
     </div>
 
-    <!-- Edit Quiz Modal -->
+    <!-- Edit quiz modal -->
     <div class="edit-modal" id="editModal">
-        <div class="edit-modal-content">
+        <div class="edit-modal-content" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
             <div class="edit-modal-header">
-                <h2><i class="fas fa-edit"></i> Edit Quiz</h2>
-                <button class="close-edit-btn" onclick="closeEditModal()">×</button>
+                <h2 id="editModalTitle"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit quiz</h2>
+                <button class="close-edit-btn" onclick="closeEditModal()" aria-label="Close">×</button>
             </div>
             <div class="edit-modal-body">
                 <div id="editModalContent">
@@ -340,230 +265,196 @@
         </div>
     </div>
 
-    <!-- SIMPLE Upload Students Modal -->
+    <!-- Add students modal -->
     <div class="upload-modal" id="uploadModal">
-        <div class="upload-modal-content" style="max-width: 700px;">
+        <div class="upload-modal-content upload-modal-content--wide" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
             <div class="upload-modal-header">
-                <h2><i class="fa-solid fa-user-plus"></i> Add Students to Quiz</h2>
-                <button class="close-upload-btn" onclick="closeUploadModal()">×</button>
+                <h2 id="uploadModalTitle"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add students to quiz</h2>
+                <button class="close-upload-btn" onclick="closeUploadModal()" aria-label="Close">×</button>
             </div>
-            
+
             <div class="upload-modal-body">
-                <!-- Quiz Info -->
-                <div class="quiz-info-box" style="background: #f0f8ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #1a3c34;">
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
-                        <i class="fa-solid fa-info-circle" style="color: #1a3c34;"></i>
-                        <strong>Current Quiz:</strong>
-                    </div>
-                    <div id="currentQuizInfo" style="font-size: 14px; color: #555;">
-                        Loading quiz info...
+                <!-- Quiz info -->
+                <div class="quiz-info-box">
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                    <div>
+                        <strong class="quiz-info-label">Current quiz</strong>
+                        <div id="currentQuizInfo">
+                            Loading quiz info...
+                        </div>
                     </div>
                 </div>
-                
-                <!-- Tabs for CSV vs Manual -->
-                <div class="tabs" style="display: flex; margin-bottom: 20px; border-bottom: 2px solid #e0e0e0;">
-                    <button class="tab-btn active" onclick="showTab('csvTab')" id="csvTabBtn" style="flex: 1; padding: 12px; background: none; border: none; border-bottom: 3px solid #1a3c34; font-weight: 600; color: #1a3c34; cursor: pointer;">
-                        <i class="fa-solid fa-file-csv"></i> Import CSV
+
+                <!-- Tabs for CSV vs manual -->
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="showTab('csvTab')" id="csvTabBtn">
+                        <i class="fa-solid fa-file-csv" aria-hidden="true"></i> Import CSV
                     </button>
-                   
-                    <button class="tab-btn" onclick="showTab('manualTab')" id="manualTabBtn" style="flex: 1; padding: 12px; background: none; border: none; border-bottom: 3px solid transparent; font-weight: 600; color: #666; cursor: pointer;">
-                        <i class="fa-solid fa-user-plus"></i> Manual Entry
+                    <button class="tab-btn" onclick="showTab('manualTab')" id="manualTabBtn">
+                        <i class="fa-solid fa-keyboard" aria-hidden="true"></i> Manual entry
                     </button>
                 </div>
-                
-                <!-- CSV Tab -->
+
+                <!-- CSV tab -->
                 <div id="csvTab" class="tab-content" style="display: block;">
-                    <div style="margin-bottom: 20px;">
-                        <p style="margin-bottom: 15px; color: #666;">
-                            Upload a CSV file with student data. File should have columns: LRN, First Name, Last Name, Section
-                        </p>
-                        
-                        <div style="margin-bottom: 15px; text-align: center;">
-                            <a href="javascript:void(0);" onclick="downloadCSVTemplate()" style="color: #1a3c34; text-decoration: underline; display: inline-flex; align-items: center; gap: 5px;">
-                                <i class="fa-solid fa-download"></i> Download Template
+                    <p class="tab-intro">
+                        Upload a CSV file with student data. File should have columns: <strong>LRN, First Name, Last Name, Section</strong>.
+                    </p>
+
+                    <div class="csv-drop">
+                        <span class="csv-drop-icon"><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i></span>
+                        <h4 class="csv-drop-title">Choose a CSV file</h4>
+                        <p class="csv-drop-hint">One student per row, with a header row first.</p>
+                        <input type="file" id="csvFileInput" accept=".csv"
+                               style="display: none;" onchange="handleCSVFileSelect()">
+                        <div class="csv-drop-actions">
+                            <button class="s-btn s-btn--primary" onclick="document.getElementById('csvFileInput').click()">
+                                <i class="fa-solid fa-folder-open" aria-hidden="true"></i> Browse files
+                            </button>
+                            <a href="javascript:void(0);" onclick="downloadCSVTemplate()" class="template-link">
+                                <i class="fa-solid fa-download" aria-hidden="true"></i> Download template
                             </a>
                         </div>
-                        
-                        <div style="border: 2px dashed #ddd; border-radius: 8px; padding: 30px; text-align: center; background: #fafafa; margin-bottom: 20px;">
-                            <i class="fa-solid fa-file-upload" style="font-size: 48px; color: #1a3c34; margin-bottom: 15px;"></i>
-                            <h4 style="margin: 10px 0; color: #333;">Drop CSV file here or click to browse</h4>
-                            <input type="file" id="csvFileInput" accept=".csv" 
-                                   style="display: none;" onchange="handleCSVFileSelect()">
-                            <button onclick="document.getElementById('csvFileInput').click()" 
-                                    style="padding: 10px 25px; background: #1a3c34; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
-                                <i class="fa-solid fa-folder-open"></i> Browse Files
+                        <p id="selectedFileName"></p>
+                    </div>
+
+                    <div id="csvPreviewSection" style="display: none;">
+                        <h4 class="preview-title">Preview (first 5 rows)</h4>
+                        <div id="csvPreviewTable" class="preview-box"></div>
+                        <div class="preview-actions">
+                            <button class="s-btn s-btn--primary" onclick="importCSVStudents()">
+                                <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Import students
                             </button>
-                            <p id="selectedFileName" style="margin-top: 10px; color: #666; font-size: 14px;"></p>
-                        </div>
-                        
-                        <div id="csvPreviewSection" style="display: none;">
-                            <h4 style="margin-bottom: 10px;">Preview (First 5 rows)</h4>
-                            <div id="csvPreviewTable" style="max-height: 200px; overflow-y: auto; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 4px;"></div>
-                            <div style="text-align: center;">
-                                <button onclick="importCSVStudents()" style="padding: 12px 30px; background: #1a3c34; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
-                                    <i class="fa-solid fa-user-plus"></i> Import Students
-                                </button>
-                            </div>
                         </div>
                     </div>
                 </div>
-                
-                <!-- Manual Tab -->
+
+                <!-- Manual tab -->
                 <div id="manualTab" class="tab-content" style="display: none;">
-                    <div style="margin-bottom: 20px;">
-                        <p style="margin-bottom: 15px; color: #666;">
-                            Add students one by one
-                        </p>
-                        
-                        <div class="form-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px;">
-                            <div class="form-group">
-                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #495057;">
-                                    LRN / Student ID *
-                                </label>
-                                <input type="text" id="manualLRN" placeholder="Enter LRN" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
-                            </div>
-                            <div class="form-group">
-                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #495057;">
-                                    Section *
-                                </label>
-                                <input type="text" id="manualSection" placeholder="Enter section" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
-                            </div>
-                            <div class="form-group">
-                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #495057;">
-                                    First Name *
-                                </label>
-                                <input type="text" id="manualFirstName" placeholder="Enter first name" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
-                            </div>
-                            <div class="form-group">
-                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #495057;">
-                                    Last Name *
-                                </label>
-                                <input type="text" id="manualLastName" placeholder="Enter last name" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
-                            </div>
+                    <p class="tab-intro">Add students one by one. Press Enter to add quickly.</p>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="manualLRN">LRN / Student ID <span class="req" aria-hidden="true">*</span></label>
+                            <input type="text" id="manualLRN" placeholder="Enter LRN" class="ui-input">
                         </div>
-                        
-                        <div style="text-align: center;">
-                            <button onclick="addManualStudent()" style="padding: 12px 30px; background: #1a3c34; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
-                                <i class="fa-solid fa-plus"></i> Add Student
+                        <div class="form-group">
+                            <label for="manualSection">Section <span class="req" aria-hidden="true">*</span></label>
+                            <input type="text" id="manualSection" placeholder="Enter section" class="ui-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="manualFirstName">First name <span class="req" aria-hidden="true">*</span></label>
+                            <input type="text" id="manualFirstName" placeholder="Enter first name" class="ui-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="manualLastName">Last name <span class="req" aria-hidden="true">*</span></label>
+                            <input type="text" id="manualLastName" placeholder="Enter last name" class="ui-input">
+                        </div>
+                    </div>
+
+                    <div class="preview-actions">
+                        <button class="s-btn s-btn--secondary" onclick="addManualStudent()">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i> Add to list
+                        </button>
+                    </div>
+
+                    <div id="manualStudentsList" style="display: none;">
+                        <h4 class="preview-title">Students to add</h4>
+                        <div id="manualPreviewTable" class="preview-box"></div>
+                        <div class="preview-actions">
+                            <button class="s-btn s-btn--primary" onclick="uploadManualStudents()">
+                                <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add <span id="manualStudentCount">0</span> students
                             </button>
                         </div>
-                        
-                        <div id="manualStudentsList" style="margin-top: 20px; display: none;">
-                            <h4 style="margin-bottom: 10px;">Students to Add</h4>
-                            <div id="manualPreviewTable" style="max-height: 200px; overflow-y: auto; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 4px;"></div>
-                            <div style="text-align: center;">
-                                <button onclick="uploadManualStudents()" style="padding: 12px 30px; background: #27ae60; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
-                                    <i class="fa-solid fa-user-plus"></i> Add <span id="manualStudentCount">0</span> Students
-                                </button>
-                            </div>
-                        </div>
                     </div>
                 </div>
-                
-                <div style="text-align: center; margin-top: 20px;">
-                    <button onclick="closeUploadModal()" style="padding: 10px 25px; background: #6c757d; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
-                        Cancel
-                    </button>
+
+                <div class="modal-actions modal-actions--end">
+                    <button class="s-btn s-btn--secondary" onclick="closeUploadModal()">Cancel</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- SIMPLE Retake Settings Modal -->
+    <!-- Retake settings modal -->
     <div class="upload-modal" id="retakeModal">
-        <div class="upload-modal-content" style="max-width: 500px;">
+        <div class="upload-modal-content" role="dialog" aria-modal="true" aria-labelledby="retakeModalTitle">
             <div class="upload-modal-header">
-                <h2><i class="fa-solid fa-redo"></i> Retake Settings</h2>
-                <button class="close-upload-btn" onclick="closeRetakeModal()">×</button>
+                <h2 id="retakeModalTitle"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Retake settings</h2>
+                <button class="close-upload-btn" onclick="closeRetakeModal()" aria-label="Close">×</button>
             </div>
-            
+
             <div class="upload-modal-body">
-                <div style="text-align: center; margin-bottom: 25px;">
-                    <i class="fa-solid fa-repeat" style="font-size: 48px; color: #9b59b6; margin-bottom: 15px;"></i>
-                    <h3 style="margin: 10px 0;">Allow Multiple Attempts</h3>
-                    <p style="color: #666; margin-bottom: 20px;">Let students retake the quiz multiple times</p>
+                <div class="modal-hero">
+                    <span class="modal-hero-icon"><i class="fa-solid fa-repeat" aria-hidden="true"></i></span>
+                    <h3>Allow multiple attempts</h3>
+                    <p>Let students retake the quiz multiple times.</p>
                 </div>
-                
-                <div style="margin-bottom: 25px;">
-                    <div style="margin-bottom: 20px;">
-                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #495057;">
-                            Max Attempts Allowed
-                        </label>
-                        <div style="display: flex; align-items: center; gap: 15px;">
-                            <input type="range" id="maxAttemptsSlider" min="1" max="5" value="1" 
-                                   style="flex: 1;" oninput="updateAttemptValue()">
-                            <span id="attemptValue" style="font-size: 24px; font-weight: bold; color: #9b59b6; min-width: 40px;">1</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; margin-top: 5px; font-size: 12px; color: #666;">
-                            <span>1 (Single attempt)</span>
-                            <span>5 (Multiple attempts)</span>
-                        </div>
+
+                <div class="form-group">
+                    <label for="maxAttemptsSlider">Max attempts allowed</label>
+                    <div class="range-row">
+                        <input type="range" id="maxAttemptsSlider" min="1" max="5" value="1"
+                               oninput="updateAttemptValue()">
+                        <span id="attemptValue" class="attempt-value">1</span>
                     </div>
-                    
-                    <div style="margin-bottom: 20px;">
-                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #495057;">
-                            Which Score to Keep
-                        </label>
-                        <select id="retakePolicy" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;">
-                            <option value="highest">Highest Score</option>
-                            <option value="latest">Latest Score</option>
-                        </select>
+                    <div class="range-scale">
+                        <span>1 (single attempt)</span>
+                        <span>5 (multiple attempts)</span>
                     </div>
                 </div>
-                
-                <div style="background: #f0f8ff; padding: 15px; border-radius: 8px; margin-bottom: 25px; border-left: 4px solid #3498db;">
-                    <p style="margin: 0; font-size: 14px; color: #2c3e50;">
-                        <i class="fa-solid fa-info-circle" style="color: #3498db; margin-right: 8px;"></i>
-                        Students will be allowed to retake the quiz up to the selected number of attempts.
-                    </p>
+
+                <div class="form-group">
+                    <label for="retakePolicy">Which score to keep</label>
+                    <select id="retakePolicy" class="ui-input">
+                        <option value="highest">Highest Score</option>
+                        <option value="latest">Latest Score</option>
+                    </select>
                 </div>
-                
-                <div style="display: flex; justify-content: space-between;">
-                    <button onclick="closeRetakeModal()" style="padding: 12px 25px; background: #6c757d; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
-                        Cancel
-                    </button>
-                    <button onclick="saveSimpleRetakeSettings()" style="padding: 12px 25px; background: #1a3c34; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
-                        <i class="fa-solid fa-save"></i> Save Settings
+
+                <div class="ui-alert ui-alert--info">
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                    <span>Students will be allowed to retake the quiz up to the selected number of attempts.</span>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="s-btn s-btn--secondary" onclick="closeRetakeModal()">Cancel</button>
+                    <button class="s-btn s-btn--primary" onclick="saveSimpleRetakeSettings()">
+                        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save settings
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Simple Report Generation Modal -->
+    <!-- Report modal -->
     <div class="upload-modal" id="reportModal">
-        <div class="upload-modal-content" style="max-width: 500px;">
+        <div class="upload-modal-content" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
             <div class="upload-modal-header">
-                <h2><i class="fa-solid fa-file-export"></i> Generate Student Report</h2>
-                <button class="close-upload-btn" onclick="closeReportModal()">×</button>
+                <h2 id="reportModalTitle"><i class="fa-solid fa-file-export" aria-hidden="true"></i> Generate student report</h2>
+                <button class="close-upload-btn" onclick="closeReportModal()" aria-label="Close">×</button>
             </div>
-            
+
             <div class="upload-modal-body">
-                <div style="text-align: center; margin-bottom: 25px;">
-                    <i class="fa-solid fa-file-excel" style="font-size: 48px; color: #1a3c34; margin-bottom: 15px;"></i>
-                    <h3 style="margin: 10px 0;">Generate Excel Report</h3>
-                    <p style="color: #666; margin-bottom: 20px;">Export all student results to Excel spreadsheet</p>
+                <div class="modal-hero">
+                    <span class="modal-hero-icon"><i class="fa-solid fa-file-excel" aria-hidden="true"></i></span>
+                    <h3>Excel report</h3>
+                    <p>Export all student results to an Excel spreadsheet.</p>
                 </div>
-                
-                <div style="margin-bottom: 25px;">
-                    <div style="margin-bottom: 20px;">
-                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #495057;">
-                            Include Students
-                        </label>
-                        <select id="simpleIncludeStudents" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
-                            <option value="all">All Students</option>
-                            <option value="completed">Completed Only</option>
-                            <option value="in_progress">In Progress Only</option>
-                            <option value="not_started">Not Started Only</option>
-                        </select>
-                    </div>
-                    
-                <!-- In the report modal section, update the Sort By dropdown -->
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #495057;">
-                        Sort By
-                    </label>
-                    <select id="simpleSortBy" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+
+                <div class="form-group">
+                    <label for="simpleIncludeStudents">Include students</label>
+                    <select id="simpleIncludeStudents" class="ui-input">
+                        <option value="all">All Students</option>
+                        <option value="completed">Completed Only</option>
+                        <option value="in_progress">In Progress Only</option>
+                        <option value="not_started">Not Started Only</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="simpleSortBy">Sort by</label>
+                    <select id="simpleSortBy" class="ui-input">
                         <option value="last_name_asc">Last Name (A-Z)</option>
                         <option value="last_name_desc">Last Name (Z-A)</option>
                         <option value="first_name_asc">First Name (A-Z)</option>
@@ -572,19 +463,19 @@
                         <option value="score_asc">Score (Low to High)</option>
                     </select>
                 </div>
-                
-                <div id="simpleReportProgress" style="display: none; text-align: center; margin: 20px 0;">
-                    <i class="fa-solid fa-spinner fa-spin" style="font-size: 36px; color: #17a2b8; margin-bottom: 15px;"></i>
-                    <h4>Generating Report...</h4>
-                    <p id="simpleReportStatus">Preparing data...</p>
+
+                <div id="simpleReportProgress" class="report-progress" style="display: none;" role="status">
+                    <span class="ui-spinner" aria-hidden="true"></span>
+                    <div>
+                        <h4>Generating report...</h4>
+                        <p id="simpleReportStatus">Preparing data...</p>
+                    </div>
                 </div>
-                
-                <div style="display: flex; justify-content: space-between;">
-                    <button onclick="closeReportModal()" style="padding: 12px 25px; background: #6c757d; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
-                        Cancel
-                    </button>
-                    <button onclick="generateSimpleReport()" id="generateSimpleReportBtn" style="padding: 12px 25px; background: #1a3c34; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
-                        <i class="fa-solid fa-file-export"></i> Generate Report
+
+                <div class="modal-actions">
+                    <button class="s-btn s-btn--secondary" onclick="closeReportModal()">Cancel</button>
+                    <button class="s-btn s-btn--primary" onclick="generateSimpleReport()" id="generateSimpleReportBtn">
+                        <i class="fa-solid fa-file-export" aria-hidden="true"></i> Generate report
                     </button>
                 </div>
             </div>
@@ -767,10 +658,12 @@
         if (quizzes.length === 0) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="8" style="text-align: center; padding: 40px; color: #7a8a99;">
-                        <div style="font-size: 48px; margin-bottom: 10px;">📚</div>
-                        <div>No quizzes found</div>
-                        <div style="font-size: 14px; margin-top: 10px;">Create your first quiz to get started</div>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <div class="empty-state-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></div>
+                            <div class="empty-state-title">No quizzes found</div>
+                            <div class="empty-state-text">Create your first quiz to get started</div>
+                        </div>
                     </td>
                 </tr>
             `;
@@ -784,7 +677,7 @@
             row.innerHTML = `
                 <td>
                     <div class="quiz-title">${escapeHtml(quiz.quiz_title)}</div>
-                    ${quiz.allow_retakes ? '<small style="color: #9b59b6;"><i class="fa-solid fa-redo"></i> Multiple attempts</small>' : ''}
+                    ${quiz.allow_retakes ? '<small class="retake-note"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Multiple attempts</small>' : ''}
                 </td>
                 <td>${escapeHtml(quiz.subject_name)}</td>
                 <td>${escapeHtml(quiz.section_name)}</td>
@@ -801,7 +694,7 @@
                             <i class="fa-solid fa-clone"></i> Duplicate
                         </button>
                         <button class="action-btn-small btn-edit-small" onclick="event.stopPropagation(); openEditQuiz(${quiz.quiz_id})" title="Edit Quiz">
-                            <i class="fas fa-edit"></i> Edit
+                            <i class="fa-solid fa-pen-to-square"></i> Edit
                         </button>
                         <button class="action-btn-small btn-archive-small" onclick="event.stopPropagation(); archiveQuiz(${quiz.quiz_id})" title="Archive Quiz">
                             <i class="fa-solid fa-box-archive"></i> Archive
@@ -843,7 +736,7 @@
         if (filtered.length === 0) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="8" style="text-align: center; padding: 20px; color: #7a8a99;">
+                    <td colspan="8" class="table-empty">
                         No quizzes match your search criteria
                     </td>
                 </tr>
@@ -858,7 +751,7 @@
             row.innerHTML = `
                 <td>
                     <div class="quiz-title">${escapeHtml(quiz.quiz_title)}</div>
-                    ${quiz.allow_retakes ? '<small style="color: #9b59b6;"><i class="fa-solid fa-redo"></i> Multiple attempts</small>' : ''}
+                    ${quiz.allow_retakes ? '<small class="retake-note"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Multiple attempts</small>' : ''}
                 </td>
                 <td>${escapeHtml(quiz.subject_name)}</td>
                 <td>${escapeHtml(quiz.section_name)}</td>
@@ -875,7 +768,7 @@
                             <i class="fa-solid fa-clone"></i> Duplicate
                         </button>
                         <button class="action-btn-small btn-edit-small" onclick="event.stopPropagation(); openEditQuiz(${quiz.quiz_id})" title="Edit Quiz">
-                            <i class="fas fa-edit"></i> Edit
+                            <i class="fa-solid fa-pen-to-square"></i> Edit
                         </button>
                         <button class="action-btn-small btn-archive-small" onclick="event.stopPropagation(); archiveQuiz(${quiz.quiz_id})" title="Archive Quiz">
                             <i class="fa-solid fa-box-archive"></i> Archive
@@ -1016,7 +909,7 @@
                     <div class="metadata-label">Max Attempts</div>
                     <div class="metadata-value">
                         ${currentQuiz.retake_settings.max_attempts}
-                        <small style="color: #666; margin-left: 5px;">(${currentQuiz.retake_settings.policy} score)</small>
+                        <small class="metadata-note">(${currentQuiz.retake_settings.policy} score)</small>
                     </div>
                 </div>
             `;
@@ -1122,7 +1015,7 @@
                         ${q.choices.map(c => `
                             <li class="${c.is_correct ? 'correct-choice' : ''}">
                                 ${escapeHtml(c.choice_text || '')}
-                                ${c.is_correct ? ' ✓' : ''}
+                                ${c.is_correct ? '<i class="fa-solid fa-check" aria-hidden="true"></i><span class="sr-only">(correct)</span>' : ''}
                             </li>
                         `).join('')}
                     </ul>
@@ -1153,23 +1046,16 @@
         if (!currentQuiz || !currentQuiz.students || currentQuiz.students.length === 0) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="8" style="text-align: center; padding: 40px; color: #7a8a99;">
-                        <div style="font-size: 36px; margin-bottom: 10px;">👨‍🎓</div>
-                        <div>No students registered yet</div>
-                        <div style="font-size: 14px; margin-top: 10px;">
-                            <button onclick="showUploadModal()" style="
-                                background: #1a3c34;
-                                color: white;
-                                border: none;
-                                padding: 8px 16px;
-                                border-radius: 4px;
-                                cursor: pointer;
-                                margin-top: 10px;
-                            ">
-                                <i class="fa-solid fa-user-plus"></i> Add Students
-                        </button>
-                    </div>
-                </td>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <div class="empty-state-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></div>
+                            <div class="empty-state-title">No students registered yet</div>
+                            <div class="empty-state-text">Add students so they can join this quiz.</div>
+                            <button class="s-btn s-btn--primary s-btn--sm empty-state-action" onclick="showUploadModal()">
+                                <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add students
+                            </button>
+                        </div>
+                    </td>
             </tr>
             `;
             if (studentCount) studentCount.textContent = '(0 students)';
@@ -1262,7 +1148,7 @@
         tbody.innerHTML = '';
 
         if (!currentQuiz || !currentQuiz.students || currentQuiz.students.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px; color: #7a8a99;">No students yet</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="table-empty">No students yet</td></tr>';
             return;
         }
 
@@ -1273,7 +1159,7 @@
             .slice(0, 10);
 
         if (completed.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px; color: #7a8a99;">No completed quizzes yet</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="table-empty">No completed quizzes yet</td></tr>';
             return;
         }
 
@@ -1421,8 +1307,6 @@
         // Reset button styles
         csvTabBtn.classList.remove('active');
         manualTabBtn.classList.remove('active');
-        csvTabBtn.style.cssText = 'flex: 1; padding: 12px; background: none; border: none; border-bottom: 3px solid transparent; font-weight: 600; color: #666; cursor: pointer;';
-        manualTabBtn.style.cssText = 'flex: 1; padding: 12px; background: none; border: none; border-bottom: 3px solid transparent; font-weight: 600; color: #666; cursor: pointer;';
         
         // Hide all tabs
         csvTab.style.display = 'none';
@@ -1432,13 +1316,9 @@
         if (tabName === 'csvTab') {
             csvTab.style.display = 'block';
             csvTabBtn.classList.add('active');
-            csvTabBtn.style.borderBottom = '3px solid #1a3c34';
-            csvTabBtn.style.color = '#1a3c34';
         } else {
             manualTab.style.display = 'block';
             manualTabBtn.classList.add('active');
-            manualTabBtn.style.borderBottom = '3px solid #1a3c34';
-            manualTabBtn.style.color = '#1a3c34';
         }
     }
 
@@ -1547,7 +1427,7 @@
         }
         
         if (students.length > 5) {
-            html += `<tr><td colspan="4" style="text-align: center; font-style: italic;">... and ${students.length - 5} more students</td></tr>`;
+            html += `<tr><td colspan="4" class="preview-more">... and ${students.length - 5} more students</td></tr>`;
         }
         
         html += '</tbody></table>';
@@ -1637,7 +1517,7 @@
         showManualPreview();
         
         // 8. Show success message
-        showSimpleMessage(`✅ Added: ${firstName} ${lastName}`);
+        showSimpleMessage(`Added: ${firstName} ${lastName}`);
     }
 
     function showManualPreview() {
@@ -1660,25 +1540,24 @@
         countSpan.textContent = manualStudents.length;
         
         // Create simple table
-        let html = '<div style="border: 1px solid #ddd; border-radius: 4px; overflow: hidden;">';
-        html += '<table style="width: 100%; border-collapse: collapse;">';
-        html += '<thead><tr style="background: #f5f5f5;">';
-        html += '<th style="padding: 8px; border-bottom: 1px solid #ddd;">LRN</th>';
-        html += '<th style="padding: 8px; border-bottom: 1px solid #ddd;">Name</th>';
-        html += '<th style="padding: 8px; border-bottom: 1px solid #ddd;">Action</th>';
+        let html = '<div class="preview-table-wrap">';
+        html += '<table class="csv-preview-table">';
+        html += '<thead><tr>';
+        html += '<th>LRN</th>';
+        html += '<th>Name</th>';
+        html += '<th>Action</th>';
         html += '</tr></thead><tbody>';
         
         manualStudents.forEach((student, index) => {
             html += `
                 <tr>
-                    <td style="padding: 8px; border-bottom: 1px solid #eee;">${student.lrn}</td>
-                    <td style="padding: 8px; border-bottom: 1px solid #eee;">
+                    <td>${student.lrn}</td>
+                    <td>
                         ${student.first_name} ${student.last_name}
                     </td>
-                    <td style="padding: 8px; border-bottom: 1px solid #eee;">
-                        <button onclick="removeStudent(${index})" 
-                                style="background:#e74c3c;color:white;border:none;padding:4px 8px;border-radius:3px;cursor:pointer;font-size:12px;">
-                            Remove
+                    <td>
+                        <button onclick="removeStudent(${index})" class="remove-btn">
+                            <i class="fa-regular fa-trash-can" aria-hidden="true"></i> Remove
                         </button>
                     </td>
                 </tr>
@@ -1690,9 +1569,8 @@
         // Add upload button if not exists
         if (!document.getElementById('uploadManualBtn')) {
             html += `
-                <div style="margin-top: 15px; text-align: center;">
-                    <button id="uploadManualBtn" onclick="uploadAllManual()"
-                            style="background:#27ae60;color:white;border:none;padding:10px 20px;border-radius:4px;cursor:pointer;font-weight:bold;">
+                <div class="preview-actions">
+                    <button id="uploadManualBtn" onclick="uploadAllManual()" class="s-btn s-btn--secondary s-btn--sm">
                         <i class="fa-solid fa-upload"></i> Upload ${manualStudents.length} Students
                     </button>
                 </div>
@@ -1735,17 +1613,8 @@
         if (!messageDiv) {
             messageDiv = document.createElement('div');
             messageDiv.id = 'simpleMessage';
-            messageDiv.style.cssText = `
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                background: #27ae60;
-                color: white;
-                padding: 10px 20px;
-                border-radius: 4px;
-                z-index: 10000;
-                display: none;
-            `;
+            messageDiv.className = 'toast-message';
+            messageDiv.setAttribute('role', 'status');
             document.body.appendChild(messageDiv);
         }
         
@@ -1913,9 +1782,11 @@
         if (tbody) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="8" style="text-align: center; padding: 20px;">
-                        <div style="animation: spin 1s linear infinite; font-size: 24px;">🔄</div>
-                        <div style="margin-top: 10px;">Refreshing...</div>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <span class="ui-spinner" aria-hidden="true"></span>
+                            <div>Refreshing...</div>
+                        </div>
                     </td>
                 </tr>
             `;
@@ -2077,6 +1948,7 @@
             icon: 'warning',
             showCancelButton: true,
             confirmButtonText: 'Stop Quiz',
+            confirmButtonColor: '#DC2626',
             cancelButtonText: 'Cancel'
         }).then((result) => {
             if (result.isConfirmed) {
@@ -2177,22 +2049,12 @@
                     
                     // Display clickable URL
                     quizUrl.innerHTML = `
-                        <strong>Quiz URL:</strong><br>
-                        <a href="${escapeHtml(data.url)}" target="_blank" style="color: #1a3c34; word-break: break-all; text-decoration: underline;">
+                        <span class="quiz-url-label">Quiz URL</span>
+                        <a href="${escapeHtml(data.url)}" target="_blank" class="quiz-url-link">
                             ${escapeHtml(data.url)}
                         </a>
-                        <br><br>
-                        <button onclick="copyQuizUrl()" style="
-                            background: #1a3c34;
-                            color: white;
-                            border: none;
-                            padding: 8px 16px;
-                            border-radius: 4px;
-                            cursor: pointer;
-                            font-size: 14px;
-                            margin-top: 5px;
-                        ">
-                            <i class="fa-solid fa-copy"></i> Copy URL
+                        <button onclick="copyQuizUrl()" class="quiz-url-copy" aria-label="Copy URL" title="Copy URL">
+                            <i class="fa-regular fa-copy" aria-hidden="true"></i>
                         </button>
                     `;
                     
@@ -2361,17 +2223,17 @@
 
     function renderEditForm(quiz, questions) {
         let html = `
-            <div style="padding: 20px;">
-                <h3 style="margin-top: 0;">Edit Quiz: ${escapeHtml(quiz.quiz_title)}</h3>
+            <div class="edit-form">
+                <h3 class="edit-form-title">${escapeHtml(quiz.quiz_title)}</h3>
                 
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Subject</label>
-                    <input type="text" id="editSubject" value="${escapeHtml(quiz.subject_name || '')}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <div class="form-group">
+                    <label for="editSubject">Subject</label>
+                    <input type="text" id="editSubject" value="${escapeHtml(quiz.subject_name || '')}" class="ui-input">
                 </div>
                 
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Grade Level</label>
-                    <select id="editGrade" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <div class="form-group">
+                    <label for="editGrade">Grade level</label>
+                    <select id="editGrade" class="ui-input">
                         <option value="7" ${quiz.grade_level == 7 ? 'selected' : ''}>Grade 7</option>
                         <option value="8" ${quiz.grade_level == 8 ? 'selected' : ''}>Grade 8</option>
                         <option value="9" ${quiz.grade_level == 9 ? 'selected' : ''}>Grade 9</option>
@@ -2379,27 +2241,27 @@
                     </select>
                 </div>
                 
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Section</label>
-                    <input type="text" id="editSection" value="${escapeHtml(quiz.section_name || '')}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <div class="form-group">
+                    <label for="editSection">Section</label>
+                    <input type="text" id="editSection" value="${escapeHtml(quiz.section_name || '')}" class="ui-input">
                 </div>
                 
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Topic</label>
-                    <input type="text" id="editTopic" value="${escapeHtml(quiz.topic || '')}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <div class="form-group">
+                    <label for="editTopic">Topic</label>
+                    <input type="text" id="editTopic" value="${escapeHtml(quiz.topic || '')}" class="ui-input">
                 </div>
                 
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Duration (minutes)</label>
-                    <input type="number" id="editDuration" value="${quiz.duration_minutes || 5}" min="1" max="180" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <div class="form-group">
+                    <label for="editDuration">Duration (minutes)</label>
+                    <input type="number" id="editDuration" value="${quiz.duration_minutes || 5}" min="1" max="180" class="ui-input">
                 </div>
                 
-                <div style="text-align: center; margin-top: 30px;">
-                    <button onclick="saveQuizEdit()" style="padding: 10px 30px; background: #1a3c34; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
-                        <i class="fas fa-save"></i> Save Changes
-                    </button>
-                    <button onclick="closeEditModal()" style="padding: 10px 30px; background: #6c757d; color: white; border: none; border-radius: 6px; cursor: pointer; margin-left: 10px;">
+                <div class="modal-actions">
+                    <button onclick="closeEditModal()" class="s-btn s-btn--secondary">
                         Cancel
+                    </button>
+                    <button onclick="saveQuizEdit()" class="s-btn s-btn--primary">
+                        <i class="fa-solid fa-floppy-disk"></i> Save changes
                     </button>
                 </div>
             </div>
@@ -2760,7 +2622,7 @@
             Swal.fire({
                 title: 'Error',
                 html: `
-                    <div style="text-align: left;">
+                    <div class="swal-text-left">
                         <p><strong>Failed to generate report:</strong></p>
                         <p>${error.message}</p>
                     </div>
@@ -2891,6 +2753,7 @@
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: 'Logout',
+            confirmButtonColor: '#DC2626',
             cancelButtonText: 'Cancel'
         }).then((result) => {
             if (result.isConfirmed) {
