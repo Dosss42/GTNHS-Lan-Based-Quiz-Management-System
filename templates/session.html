@@ -365,7 +365,7 @@
                         <div id="manualPreviewTable" class="preview-box"></div>
                         <div class="preview-actions">
                             <button class="s-btn s-btn--primary" onclick="uploadManualStudents()">
-                                <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add <span id="manualStudentCount">0</span> students
+                                <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add <span id="manualStudentCount">0</span> <span class="manual-student-noun">students</span>
                             </button>
                         </div>
                     </div>
@@ -1287,9 +1287,8 @@
         if (manualList) manualList.style.display = 'none';
         const manualTable = document.getElementById('manualPreviewTable');
         if (manualTable) manualTable.innerHTML = '';
-        const countSpan = document.getElementById('manualStudentCount');
-        if (countSpan) countSpan.textContent = '0';
-        
+        setManualStudentCount(0);
+
         // Hide message
         const uploadMsg = document.getElementById('uploadStatusMessage');
         if (uploadMsg) uploadMsg.style.display = 'none';
@@ -1452,7 +1451,8 @@
         const lrnInput = document.getElementById('manualLRN');
         const firstNameInput = document.getElementById('manualFirstName');
         const lastNameInput = document.getElementById('manualLastName');
-        
+        const sectionInput = document.getElementById('manualSection');
+
         console.log('Input elements found:', {
             lrn: !!lrnInput,
             firstName: !!firstNameInput,
@@ -1467,8 +1467,10 @@
         const lrn = lrnInput.value.trim();
         const firstName = firstNameInput.value.trim();
         const lastName = lastNameInput.value.trim();
-        
-        console.log('Input values:', { lrn, firstName, lastName });
+        // Use the section typed in the form (it starts filled with the quiz's section)
+        const section = sectionInput ? sectionInput.value.trim() : (currentQuiz?.section_name || '');
+
+        console.log('Input values:', { lrn, firstName, lastName, section });
         
         // 2. Validation - SIMPLE
         if (!lrn) {
@@ -1486,13 +1488,18 @@
             lastNameInput.focus();
             return;
         }
-        
+        if (!section) {
+            alert('Please enter section!');
+            if (sectionInput) sectionInput.focus();
+            return;
+        }
+
         // 3. Create student object - SIMPLE
         const newStudent = {
             lrn: lrn,
             first_name: firstName,
             last_name: lastName,
-            section: currentQuiz?.section_name || 'Default',
+            section: section,
             grade_level: currentQuiz?.grade_level || 7
         };
         
@@ -1539,24 +1546,26 @@
         }
         
         // Update count
-        countSpan.textContent = manualStudents.length;
-        
+        setManualStudentCount(manualStudents.length);
+
         // Create simple table
         let html = '<div class="preview-table-wrap">';
         html += '<table class="csv-preview-table">';
         html += '<thead><tr>';
         html += '<th>LRN</th>';
         html += '<th>Name</th>';
+        html += '<th>Section</th>';
         html += '<th>Action</th>';
         html += '</tr></thead><tbody>';
-        
+
         manualStudents.forEach((student, index) => {
             html += `
                 <tr>
-                    <td>${student.lrn}</td>
+                    <td>${escapeHtml(student.lrn)}</td>
                     <td>
-                        ${student.first_name} ${student.last_name}
+                        ${escapeHtml(student.first_name)} ${escapeHtml(student.last_name)}
                     </td>
+                    <td>${escapeHtml(student.section)}</td>
                     <td>
                         <button onclick="removeStudent(${index})" class="remove-btn">
                             <i class="fa-regular fa-trash-can" aria-hidden="true"></i> Remove
@@ -1584,6 +1593,15 @@
             showManualPreview();
             showSimpleMessage(`Removed: ${removed.first_name} ${removed.last_name}`);
         }
+    }
+
+    // Show the number of students waiting to be added, as "1 student" or "3 students"
+    function setManualStudentCount(count) {
+        const countSpan = document.getElementById('manualStudentCount');
+        if (countSpan) countSpan.textContent = count;
+        document.querySelectorAll('.manual-student-noun').forEach(noun => {
+            noun.textContent = count === 1 ? 'student' : 'students';
+        });
     }
 
     function uploadAllManual() {
@@ -1641,7 +1659,7 @@
         
         html += '</tbody></table>';
         if (previewTable) previewTable.innerHTML = html;
-        if (countSpan) countSpan.textContent = manualStudents.length;
+        if (countSpan) setManualStudentCount(manualStudents.length);
         if (previewSection) previewSection.style.display = 'block';
     }
 
@@ -2214,11 +2232,38 @@
             });
     }
 
+    // Status of a quiz from what the page has loaded ('' if unknown)
+    function getQuizStatus(quizId) {
+        if (currentQuiz && Number(currentQuiz.quiz_id) === Number(quizId)) {
+            return currentQuiz.quiz_status || '';
+        }
+        const listed = quizzes.find(q => Number(q.quiz_id) === Number(quizId));
+        return listed ? (listed.quiz_status || '') : '';
+    }
+
     function renderEditForm(quiz, questions) {
+        // The question editor only opens for draft quizzes
+        const questionCount = Array.isArray(questions) ? questions.length : 0;
+        const canEditQuestions = getQuizStatus(quiz.quiz_id) === 'draft';
         let html = `
             <div class="edit-form">
                 <h3 class="edit-form-title">${escapeHtml(quiz.quiz_title)}</h3>
-                
+
+                <div class="edit-questions">
+                    <span class="edit-questions-icon"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span>
+                    <div class="edit-questions-text">
+                        <strong>${questionCount} question${questionCount === 1 ? '' : 's'}</strong>
+                        <span>${canEditQuestions
+                            ? 'Change the questions, answers and choices.'
+                            : 'Questions can only be changed while the quiz is a draft.'}</span>
+                    </div>
+                    ${canEditQuestions
+                        ? `<a href="/edit_quiz/${Number(quiz.quiz_id)}" class="s-btn s-btn--secondary s-btn--sm">
+                               <i class="fa-solid fa-pen" aria-hidden="true"></i> Edit questions
+                           </a>`
+                        : ''}
+                </div>
+
                 <div class="form-group">
                     <label for="editSubject">Subject</label>
                     <input type="text" id="editSubject" value="${escapeHtml(quiz.subject_name || '')}" class="ui-input">

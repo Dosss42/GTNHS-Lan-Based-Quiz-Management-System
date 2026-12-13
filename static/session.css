@@ -932,6 +932,47 @@
     color: var(--color-text);
 }
 
+/* Questions row in the edit form (links to the question editor) */
+.edit-questions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-5);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.edit-questions-icon {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+.edit-questions-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 180px;
+    min-width: 0;
+    gap: 2px;
+}
+
+.edit-questions-text strong {
+    font-size: var(--text-sm);
+    color: var(--color-text);
+}
+
+.edit-questions-text span {
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
 /* QR pop-up */
 .qr-content {
     max-width: 420px;
