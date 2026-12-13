@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='create_quiz.css') }}">
 </head>
 <body class="app-page edit-quiz-page">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <header class="header">
         <div class="header-title">
@@ -53,7 +54,7 @@
         <div id="loadingText">Loading Quiz Editor...</div>
     </div>
 
-    <main class="main-content">
+    <main class="main-content" id="main-content" tabindex="-1">
         <!-- Error Container -->
         <div id="errorContainer" class="error-box" style="display: none;">
             <h3><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Error</h3>
@@ -159,7 +160,7 @@
                 <button class="close-import" onclick="closeImportModal()" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="import-modal-body">
-                <textarea id="txtContent" class="import-textarea" placeholder="Paste your questions here or upload a .txt file..." rows="12"></textarea>
+                <textarea id="txtContent" class="import-textarea" aria-label="Questions to import" placeholder="Paste your questions here or upload a .txt file..." rows="12"></textarea>
                 <div class="import-actions">
                     <input type="file" id="txtFile" accept=".txt" style="display: none;" onchange="handleTxtFile(this)">
                     <button class="btn-secondary" onclick="document.getElementById('txtFile').click()">
@@ -219,7 +220,6 @@
         // ==========================================
 
         window.onload = function() {
-            console.log('Edit Quiz page loaded - Quiz ID:', quizId);
             
             // Setup logout button
             const logoutBtn = document.getElementById('logoutButton');
@@ -267,7 +267,8 @@
             if (!text) return '';
             const div = document.createElement('div');
             div.textContent = text;
-            return div.innerHTML;
+            // Quotes too, so the text is also safe inside attributes like value="..."
+            return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#039;');
         }
 
         function showLoading(message = 'Loading...') {
@@ -299,7 +300,6 @@
         // ==========================================
 
         function checkQuizEditable() {
-            console.log('Checking if quiz is editable...');
             showLoading('Checking quiz status...');
             
             fetch(`/api/check_quiz_editable/${quizId}`)
@@ -310,7 +310,6 @@
                     return response.json();
                 })
                 .then(data => {
-                    console.log('Check editable response:', data);
                     if (data.success) {
                         if (data.editable === false) {
                             showError(data.message || 'This quiz cannot be edited.', false);
@@ -328,7 +327,6 @@
         }
 
         function loadQuizForEditing() {
-            console.log('Loading quiz data for editing...');
             showLoading('Loading quiz data...');
             
             fetch(`/api/get_quiz_for_edit/${quizId}`)
@@ -339,7 +337,6 @@
                     return response.json();
                 })
                 .then(data => {
-                    console.log('Quiz data response:', data);
                     if (data.success) {
                         // Store quiz data
                         quizData.section = data.quiz.section_name || '';
@@ -391,12 +388,10 @@
             });
             
             if (!questionsArray || questionsArray.length === 0) {
-                console.log('No questions found');
                 updateQuestionCounters();
                 return;
             }
             
-            console.log('Rendering questions:', questionsArray.length);
             
             // Group questions by difficulty level
             const questionsByLevel = {
@@ -435,10 +430,10 @@
                     <div class="question-header">
                         <div class="question-label">Question ${questionNum}</div>
                         <button type="button" class="remove-question-btn" onclick="removeQuestion('${questionId}', '${level}')">
-                            <i class="fa-regular fa-trash-can"></i> Remove
+                            <i class="fa-regular fa-trash-can" aria-hidden="true"></i> Remove
                         </button>
                     </div>
-                    <textarea class="question-box" placeholder="Enter your question...">${escapeHtml(qData.question_text || '')}</textarea>
+                    <textarea class="question-box" aria-label="Question text" placeholder="Enter your question...">${escapeHtml(qData.question_text || '')}</textarea>
                     <div class="answer-label">Correct answer</div>
             `;
 
@@ -467,9 +462,9 @@
                         
                         questionHTML += `
                             <div class="choice-item">
-                                <input type="radio" name="${questionId}-choices" class="choice-radio" ${isCorrect ? 'checked' : ''}>
-                                <input type="text" class="choice-input" value="${choiceText}" placeholder="Choice ${choiceIndex + 1}">
-                                <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark"></i></button>
+                                <input type="radio" name="${questionId}-choices" class="choice-radio" aria-label="Mark choice ${choiceIndex + 1} as correct" ${isCorrect ? 'checked' : ''}>
+                                <input type="text" class="choice-input" aria-label="Choice ${choiceIndex + 1}" value="${choiceText}" placeholder="Choice ${choiceIndex + 1}">
+                                <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                             </div>
                         `;
                     });
@@ -478,9 +473,9 @@
                     for (let i = 0; i < 4; i++) {
                         questionHTML += `
                             <div class="choice-item">
-                                <input type="radio" name="${questionId}-choices" class="choice-radio" ${i === 0 ? 'checked' : ''}>
-                                <input type="text" class="choice-input" placeholder="Choice ${i + 1}">
-                                <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark"></i></button>
+                                <input type="radio" name="${questionId}-choices" class="choice-radio" aria-label="Mark choice ${i + 1} as correct" ${i === 0 ? 'checked' : ''}>
+                                <input type="text" class="choice-input" aria-label="Choice ${i + 1}" placeholder="Choice ${i + 1}">
+                                <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                             </div>
                         `;
                     }
@@ -488,11 +483,11 @@
                 
                 questionHTML += `
                     </div>
-                    <button type="button" class="add-choice-btn" onclick="addChoice('${questionId}')"><i class="fa-solid fa-plus"></i> Add choice</button>
+                    <button type="button" class="add-choice-btn" onclick="addChoice('${questionId}')"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add choice</button>
                 `;
             } else { // advance
                 const answer = escapeHtml(qData.correct_answer || '');
-                questionHTML += `<input type="text" class="answer-input" value="${answer}" placeholder="Enter the correct answer...">`;
+                questionHTML += `<input type="text" class="answer-input" aria-label="Correct answer" value="${answer}" placeholder="Enter the correct answer...">`;
             }
 
             questionHTML += `</div>`;
@@ -511,10 +506,10 @@
                     <div class="question-header">
                         <div class="question-label">Question ${questionNum}</div>
                         <button type="button" class="remove-question-btn" onclick="removeQuestion('${questionId}', '${level}')">
-                            <i class="fa-regular fa-trash-can"></i> Remove
+                            <i class="fa-regular fa-trash-can" aria-hidden="true"></i> Remove
                         </button>
                     </div>
-                    <textarea class="question-box" placeholder="Enter your question..."></textarea>
+                    <textarea class="question-box" aria-label="Question text" placeholder="Enter your question..."></textarea>
                     <div class="answer-label">Correct answer</div>
             `;
 
@@ -530,20 +525,20 @@
                     <div class="choices-label">Choices <span class="choices-hint">Select the circle beside the correct answer</span></div>
                     <div class="choices-container">
                         <div class="choice-item">
-                            <input type="radio" name="${questionId}-choices" class="choice-radio" checked>
-                            <input type="text" class="choice-input" placeholder="Choice 1">
-                            <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark"></i></button>
+                            <input type="radio" name="${questionId}-choices" class="choice-radio" aria-label="Mark choice 1 as correct" checked>
+                            <input type="text" class="choice-input" aria-label="Choice 1" placeholder="Choice 1">
+                            <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                         </div>
                         <div class="choice-item">
-                            <input type="radio" name="${questionId}-choices" class="choice-radio">
-                            <input type="text" class="choice-input" placeholder="Choice 2">
-                            <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark"></i></button>
+                            <input type="radio" name="${questionId}-choices" class="choice-radio" aria-label="Mark choice 2 as correct">
+                            <input type="text" class="choice-input" aria-label="Choice 2" placeholder="Choice 2">
+                            <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                         </div>
                     </div>
-                    <button type="button" class="add-choice-btn" onclick="addChoice('${questionId}')"><i class="fa-solid fa-plus"></i> Add choice</button>
+                    <button type="button" class="add-choice-btn" onclick="addChoice('${questionId}')"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add choice</button>
                 `;
             } else {
-                questionHTML += `<input type="text" class="answer-input" placeholder="Enter the correct answer...">`;
+                questionHTML += `<input type="text" class="answer-input" aria-label="Correct answer" placeholder="Enter the correct answer...">`;
             }
 
             questionHTML += `</div>`;
@@ -560,9 +555,9 @@
             const choiceNum = container.children.length + 1;
             container.insertAdjacentHTML('beforeend', `
                 <div class="choice-item">
-                    <input type="radio" name="${questionId}-choices" class="choice-radio">
-                    <input type="text" class="choice-input" placeholder="Choice ${choiceNum}">
-                    <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark"></i></button>
+                    <input type="radio" name="${questionId}-choices" class="choice-radio" aria-label="Mark choice ${choiceNum} as correct">
+                    <input type="text" class="choice-input" aria-label="Choice ${choiceNum}" placeholder="Choice ${choiceNum}">
+                    <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
             `);
         }
@@ -812,7 +807,6 @@ Answer: Mitochondria`;
         // ==========================================
 
         function saveQuizEdit() {
-            console.log("Saving quiz edit...");
             
             // Build quiz payload matching backend expectations
             const quizPayload = {
@@ -917,7 +911,6 @@ Answer: Mitochondria`;
                 return;
             }
             
-            console.log(`Saving ${quizPayload.questions.length} questions`);
             
             // Show confirmation
             Swal.fire({

@@ -19,14 +19,18 @@ import re
 import traceback
 import json
 from flask import make_response
+from werkzeug.security import check_password_hash
+from local_settings import load_settings, get_secret_key
 
 app = Flask(__name__)
-app.secret_key = "your_secret_key_change_this_in_production_12345"
+# The secret key is kept in instance/local_settings.json (not on GitHub);
+# a random one is created the first time the app runs
+app.secret_key = get_secret_key()
 CORS(app)
 
 # Session configuration - SIMPLIFIED
 app.config.update(
-    SECRET_KEY="your_secret_key_change_this_in_production_12345",
+    SECRET_KEY=app.secret_key,
     SESSION_COOKIE_NAME='gtnhs_quiz_session',
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SECURE=False,  # Set to True in production with HTTPS
@@ -63,6 +67,20 @@ def get_local_ip():
         return ip
     except Exception:
         return "localhost"
+
+def check_teacher_login(username, password):
+    """Check the teacher login against the account saved by set_password.py.
+    Until a password has been set, the old admin/admin login still works."""
+    account = load_settings()
+    saved_hash = account.get("password_hash")
+    if not saved_hash:
+        return username == "admin" and password == "admin"
+    return (username == account.get("username", "admin")
+            and check_password_hash(saved_hash, password or ""))
+
+# Excel shortens long numbers such as LRNs (123456789012 becomes 1.23457E+11)
+# when a CSV is saved, and the real digits are lost
+EXCEL_SHORT_NUMBER = re.compile(r'^\d+(\.\d+)?[eE][+-]?\d+$')
 
 def generate_quiz_code():
     """Generate unique quiz code"""
@@ -109,8 +127,8 @@ def home():
         username = request.form.get("username")
         password = request.form.get("password")
         
-        # Simple authentication
-        if username == "admin" and password == "admin":
+        # Check the saved teacher account (see set_password.py)
+        if check_teacher_login(username, password):
             # Clear session first
             session.clear()
             
@@ -135,10 +153,8 @@ def home():
 def dashboard():
     # Temporary: Allow access but check session
     if not session.get('username'):
-        print("DEBUG: No username in session, redirecting to login")
         return redirect("/")
     
-    print(f"DEBUG: Dashboard accessed by {session.get('username')}")
     return render_template("dashboard.html")
 
 @app.route("/create_quiz")
@@ -192,7 +208,6 @@ def process_logout():
 
 REPORTS_DIR = os.path.join('static', 'reports')
 os.makedirs(REPORTS_DIR, exist_ok=True)
-print(f"Reports directory: {REPORTS_DIR}")
 
 # ============================================
 # DASHBOARD API
@@ -374,7 +389,6 @@ def get_dashboard_data():
         cursor.close()
         connection.close()
         
-        print(f"DEBUG: Dashboard data loaded - participants: {len(dashboard_data['recent_participants'])}")
         
         return jsonify({
             "success": True,
@@ -410,7 +424,6 @@ def get_dashboard_data():
 @app.route('/api/save_quiz', methods=['POST'])
 def save_quiz():
     """Save quiz to database - FIXED VERSION"""
-    print("=== DEBUG: save_quiz endpoint called ===")
     
     if "username" not in session:
         return jsonify({"success": False, "message": "Please login first"}), 401
@@ -603,7 +616,6 @@ def search_quizzes():
     search_term = request.args.get('q', '').strip()
     teacher_id = session.get('teacher_id', 1)
     
-    print(f"DEBUG: Search request - term: '{search_term}', teacher_id: {teacher_id}")
     
     if not search_term:
         # If empty search, return all quizzes for this teacher
@@ -699,7 +711,6 @@ def search_quizzes():
         # Add wildcards for partial matching
         search_pattern = f"%{search_term}%"
         
-        print(f"DEBUG: Executing search with pattern: {search_pattern}")
         
         cursor.execute(query, (
             # For relevance score (exact matches first)
@@ -720,7 +731,6 @@ def search_quizzes():
         
         quizzes = cursor.fetchall()
         
-        print(f"DEBUG: Found {len(quizzes)} quizzes matching '{search_term}'")
         
         cursor.close()
         connection.close()
@@ -760,7 +770,6 @@ def search_suggestions():
         suggestions = []
         search_pattern = f"%{search_term}%"
         
-        print(f"DEBUG: Getting suggestions for: '{search_term}'")
         
         # 1. Get subject suggestions from quizzes created by this teacher
         cursor.execute("""
@@ -774,7 +783,6 @@ def search_suggestions():
         """, (search_pattern, teacher_id))
         subjects = cursor.fetchall()
         suggestions.extend(subjects)
-        print(f"DEBUG: Found {len(subjects)} subject suggestions")
         
         # 2. Get quiz title suggestions
         cursor.execute("""
@@ -787,7 +795,6 @@ def search_suggestions():
         """, (search_pattern, teacher_id))
         quizzes = cursor.fetchall()
         suggestions.extend(quizzes)
-        print(f"DEBUG: Found {len(quizzes)} quiz title suggestions")
         
         # 3. Get section suggestions from quizzes created by this teacher
         cursor.execute("""
@@ -801,7 +808,6 @@ def search_suggestions():
         """, (search_pattern, teacher_id))
         sections = cursor.fetchall()
         suggestions.extend(sections)
-        print(f"DEBUG: Found {len(sections)} section suggestions")
         
         # 4. Get topic suggestions
         cursor.execute("""
@@ -816,7 +822,6 @@ def search_suggestions():
         """, (search_pattern, teacher_id))
         topics = cursor.fetchall()
         suggestions.extend(topics)
-        print(f"DEBUG: Found {len(topics)} topic suggestions")
         
         cursor.close()
         connection.close()
@@ -829,7 +834,6 @@ def search_suggestions():
                 seen.add(s['text'])
                 unique_suggestions.append(s)
         
-        print(f"DEBUG: Returning {len(unique_suggestions[:10])} unique suggestions")
         
         return jsonify({"success": True, "suggestions": unique_suggestions[:10]})
     
@@ -850,7 +854,6 @@ def search_suggestions():
 @app.route('/api/check_quiz_editable/<int:quiz_id>', methods=['GET'])
 def check_quiz_editable(quiz_id):
     """Check if a quiz can be edited"""
-    print(f"DEBUG: check_quiz_editable called for quiz_id: {quiz_id}")
     
     if "username" not in session:
         return jsonify({"success": False, "message": "Please login first"}), 401
@@ -1233,11 +1236,9 @@ def get_quiz_for_edit(quiz_id):
 @app.route('/api/update_quiz/<int:quiz_id>', methods=['POST'])
 def update_quiz(quiz_id):
     """Update an existing quiz - NEW ENDPOINT"""
-    print(f"=== DEBUG: update_quiz endpoint called for quiz_id: {quiz_id} ===")
     
     # Check if user is logged in
     if "username" not in session:
-        print("DEBUG: User not logged in")
         return jsonify({"success": False, "message": "Please login first"}), 401
     
     # Get database connection
@@ -1255,10 +1256,8 @@ def update_quiz(quiz_id):
         # Get the data
         data = request.get_json()
         if not data:
-            print("DEBUG: No data received")
             return jsonify({"success": False, "message": "No data received"}), 400
         
-        print(f"DEBUG: Received data: {data}")
         
         # Get basic quiz info
         subject_name = data.get('subject_name') or data.get('subject', 'General')
@@ -1267,7 +1266,6 @@ def update_quiz(quiz_id):
         topic = data.get('topic', '')
         duration_minutes = data.get('duration_minutes') or data.get('duration', 5)
         
-        print(f"DEBUG: Updating quiz with - Subject: {subject_name}, Section: {section_name}, Grade: {grade_level}")
         
         # Check if quiz exists and belongs to teacher
         cursor.execute("""
@@ -1306,7 +1304,6 @@ def update_quiz(quiz_id):
         
         if subject_result:
             subject_id = subject_result[0]
-            print(f"DEBUG: Found existing subject_id: {subject_id}")
         else:
             # Create new subject
             subject_code = subject_name.upper()[:10]
@@ -1315,7 +1312,6 @@ def update_quiz(quiz_id):
                 VALUES (%s, %s, 1)
             """, (subject_code, subject_name))
             subject_id = cursor.lastrowid
-            print(f"DEBUG: Created new subject with ID: {subject_id}")
         
         # ============================================
         # Get or create section (same as save_quiz)
@@ -1328,7 +1324,6 @@ def update_quiz(quiz_id):
         
         if section_result:
             section_id = section_result[0]
-            print(f"DEBUG: Found existing section_id: {section_id}")
         else:
             # Create new section
             cursor.execute("""
@@ -1336,19 +1331,12 @@ def update_quiz(quiz_id):
                 VALUES (%s, %s, %s, 1)
             """, (section_name, grade_level, "2024-2025"))
             section_id = cursor.lastrowid
-            print(f"DEBUG: Created new section with ID: {section_id}")
         
         # ============================================
         # Update the quiz
         # ============================================
         quiz_title = f"{subject_name} - {topic if topic else 'General'}"
         
-        print(f"DEBUG: Updating quiz {quiz_id} with:")
-        print(f"  Title: {quiz_title}")
-        print(f"  Subject ID: {subject_id}")
-        print(f"  Section ID: {section_id}")
-        print(f"  Topic: {topic}")
-        print(f"  Duration: {duration_minutes} minutes")
         
         cursor.execute("""
             UPDATE quizzes 
@@ -1370,7 +1358,6 @@ def update_quiz(quiz_id):
         # If questions are provided, update them too
         questions = data.get('questions', [])
         if questions and len(questions) > 0:
-            print(f"DEBUG: Updating {len(questions)} questions")
             
             # Level mapping: UI → Database
             level_mapping = {
@@ -1381,7 +1368,6 @@ def update_quiz(quiz_id):
             
             # First, delete existing questions (cascade will delete answers and choices)
             cursor.execute("DELETE FROM quiz_questions WHERE quiz_id = %s", (quiz_id,))
-            print("DEBUG: Deleted existing questions")
             
             # Insert new questions
             for i, q in enumerate(questions):
@@ -1405,7 +1391,6 @@ def update_quiz(quiz_id):
                 question_text = q.get('question', f'Question {question_num}')
                 answer = q.get('answer', '')
                 
-                print(f"DEBUG: Q{question_num} - Type: {q_type}, Level: {db_difficulty}")
                 
                 # Insert question
                 cursor.execute("""
@@ -1452,7 +1437,6 @@ def update_quiz(quiz_id):
                             1 if is_correct else 0,
                             j + 1
                         ))
-                        print(f"DEBUG: Added choice {j+1}: {choice_text} (correct: {is_correct})")
             
             # Update total points
             cursor.execute("""
@@ -1463,7 +1447,6 @@ def update_quiz(quiz_id):
         
         # Commit
         connection.commit()
-        print(f"DEBUG: Update committed successfully")
         
         return jsonify({
             "success": True,
@@ -1837,7 +1820,6 @@ def get_quizzes():
         
         quizzes = cursor.fetchall()
         
-        print(f"DEBUG: Found {len(quizzes)} quizzes for Session page (is_deleted=0, status!=archived)")
         
         cursor.close()
         connection.close()
@@ -1901,7 +1883,6 @@ def import_questions():
 
 def parse_text_file(content):
     """Parse questions from text file content - FIXED for HTML content"""
-    print("=== PARSING TEXT FILE (FIXED VERSION) ===")
     
     questions = []
     lines = content.split('\n')
@@ -1950,8 +1931,6 @@ def parse_text_file(content):
             full_line = line
             question_text = match.group(2).strip()
             
-            print(f"\nDEBUG: Parsing Q{question_counter} in {current_section}")
-            print(f"  Raw line: '{line}'")
             
             # For beginner questions, handle (TRUE) or (FALSE) at the end
             if current_section == 'beginner':
@@ -1965,8 +1944,6 @@ def parse_text_file(content):
                     answer = "TRUE"  # Default
                     question_text = question_text
                 
-                print(f"  Question: '{question_text}'")
-                print(f"  Answer: {answer}")
                 
                 questions.append({
                     'level': current_section,
@@ -1980,7 +1957,6 @@ def parse_text_file(content):
                 # Remove any answer in parentheses
                 question_text = re.sub(r'\s*\([^)]*\)\s*$', '', question_text).strip()
                 
-                print(f"  Question: '{question_text}'")
                 
                 # Collect choices from next lines
                 choices = []
@@ -2019,8 +1995,6 @@ def parse_text_file(content):
                     if ans_match:
                         correct_answer = ans_match.group(1).strip()
                 
-                print(f"  Choices: {len(choices)}")
-                print(f"  Correct answer: '{correct_answer}'")
                 
                 questions.append({
                     'level': current_section,
@@ -2046,8 +2020,6 @@ def parse_text_file(content):
                             answer = next_line[7:].strip()
                             i += 1  # Skip the answer line
                 
-                print(f"  Question: '{question_text}'")
-                print(f"  Answer: '{answer}'")
                 
                 questions.append({
                     'level': current_section,
@@ -2060,17 +2032,6 @@ def parse_text_file(content):
         else:
             i += 1
     
-    print(f"\n=== PARSING COMPLETE: Found {len(questions)} questions ===")
-    
-    # DEBUG: Print all parsed questions
-    for idx, q in enumerate(questions):
-        print(f"\nQ{idx+1} [{q['level']}]:")
-        print(f"  Question: '{q['question'][:50]}...'")
-        print(f"  Answer: '{q['answer']}'")
-        if 'choices' in q:
-            print(f"  Choices: {len(q['choices'])}")
-            for c in q['choices']:
-                print(f"    - '{c['text']}' {'✓' if c['isCorrect'] else ''}")
     
     return questions
 
@@ -2333,7 +2294,6 @@ def get_quiz_detail(quiz_id):
     try:
         cursor = connection.cursor(dictionary=True)
         
-        print(f"DEBUG: Getting quiz detail for quiz_id: {quiz_id}")
         
         # Get quiz info
         quiz_query = """
@@ -2358,12 +2318,10 @@ def get_quiz_detail(quiz_id):
         quiz = cursor.fetchone()
         
         if not quiz:
-            print(f"DEBUG: Quiz {quiz_id} not found or not owned by teacher")
             cursor.close()
             connection.close()
             return jsonify({"success": False, "message": "Quiz not found"}), 404
         
-        print(f"DEBUG: Found quiz: {quiz['quiz_title']}")
         
         # Get ALL questions with their answers - FIXED QUERY
         questions_query = """
@@ -2383,14 +2341,9 @@ def get_quiz_detail(quiz_id):
         cursor.execute(questions_query, (quiz_id,))
         questions = cursor.fetchall()
         
-        print(f"DEBUG: Found {len(questions)} questions for quiz {quiz_id}")
         
         if len(questions) == 0:
-            print(f"DEBUG: WARNING - No questions found for quiz {quiz_id}")
-        else:
-            # Debug print each question
-            for q in questions:
-                print(f"DEBUG: Question ID {q['question_id']}: {q['question_text'][:50]}... | Answer: {q['correct_answer']}")
+            print(f"WARNING: no questions found for quiz {quiz_id}")
         
         # Get choices for each question
         for question in questions:
@@ -2404,7 +2357,6 @@ def get_quiz_detail(quiz_id):
                 cursor.execute(choices_query, (question['question_id'],))
                 choices = cursor.fetchall()
                 question['choices'] = choices
-                print(f"DEBUG: Question {question['question_id']} has {len(choices)} choices")
             else:
                 question['choices'] = []
         
@@ -2449,7 +2401,6 @@ def get_quiz_detail(quiz_id):
             elif q['difficulty_level'] == 'hard':
                 organized_questions['hard'].append(q)
         
-        print(f"DEBUG: Organized questions - Easy: {len(organized_questions['easy'])}, Medium: {len(organized_questions['medium'])}, Hard: {len(organized_questions['hard'])}")
         
         return jsonify({
             "success": True,
@@ -3047,14 +2998,10 @@ def get_active_quizzes_for_upload():
 @app.route('/api/register_students', methods=['POST'])
 def register_students():
     """ULTRA SIMPLE - JUST MAKE IT WORK"""
-    print("\n" + "="*60)
-    print("ULTRA SIMPLE REGISTER STUDENTS - MAKE IT WORK")
-    print("="*60)
     
     try:
         # 1. Get data
         data = request.get_json()
-        print(f"Received data: {data}")
         
         if not data:
             return jsonify({'success': False, 'message': 'No data'}), 400
@@ -3062,8 +3009,6 @@ def register_students():
         quiz_id = data.get('quiz_id')
         students = data.get('students', [])
         
-        print(f"Quiz ID: {quiz_id}")
-        print(f"Number of students: {len(students)}")
         
         if not quiz_id:
             return jsonify({'success': False, 'message': 'No quiz ID'}), 400
@@ -3087,7 +3032,6 @@ def register_students():
             connection.close()
             return jsonify({'success': False, 'message': 'Quiz not found'}), 404
         
-        print(f"Quiz found: {quiz['quiz_title']}")
         
         # 4. Delete the other endpoint to avoid confusion
         # Remove the @app.route('/api/simple_register_students') completely
@@ -3104,11 +3048,15 @@ def register_students():
                 section = student.get('section', '').strip() or quiz.get('section_name', 'Default')
                 grade_level = int(student.get('grade_level', quiz.get('grade_level', 7)))
                 
-                print(f"Processing: {lrn} - {first_name} {last_name}")
                 
                 # Skip if missing required fields
                 if not lrn or not first_name or not last_name:
                     errors.append(f"Missing fields for {lrn}")
+                    continue
+
+                # Skip LRNs that Excel shortened; saving them would store a wrong LRN
+                if EXCEL_SHORT_NUMBER.match(lrn):
+                    errors.append(f"LRN changed by Excel: {lrn}")
                     continue
                 
                 # STEP 1: Insert or get student
@@ -3120,7 +3068,6 @@ def register_students():
                     """, (lrn, first_name, last_name, grade_level, section))
                     
                     student_id = cursor.lastrowid
-                    print(f"  New student created: ID {student_id}")
                     
                 except Exception as e:
                     # Student might already exist - get their ID
@@ -3143,7 +3090,6 @@ def register_students():
                 """, (quiz_id, student_id))
                 
                 if cursor.fetchone():
-                    print(f"  Already registered for this quiz - skipping")
                     continue
                 
                 # STEP 3: Register for quiz
@@ -3154,7 +3100,6 @@ def register_students():
                 """, (quiz_id, student_id))
                 
                 registered_count += 1
-                print(f"  ✅ Registered successfully!")
                 
             except Exception as e:
                 error_msg = f"Error with {student.get('lrn', 'unknown')}: {str(e)}"
@@ -3171,11 +3116,7 @@ def register_students():
         cursor.close()
         connection.close()
         
-        print(f"\nRESULTS:")
-        print(f"  Registered: {registered_count}")
         print(f"  Errors: {len(errors)}")
-        print(f"  Total in DB: {total_count}")
-        print("="*60)
         
         response = {
             'success': True,
@@ -3216,8 +3157,6 @@ def generate_report():
         quiz_id = data.get('quiz_id')
         filters = data.get('filters', {})
         
-        print(f"DEBUG: Starting report generation for quiz_id: {quiz_id}")
-        print(f"DEBUG: Filters: {filters}")
         
         if not quiz_id:
             return jsonify({'success': False, 'message': 'Quiz ID is required'}), 400
@@ -3273,13 +3212,10 @@ def generate_report():
             ORDER BY {db_sort_field} {sort_order.upper()}, s.last_name ASC, s.first_name ASC
         """
         
-        print(f"DEBUG: Query with sorting: {query}")
-        print(f"DEBUG: Sorting by: {db_sort_field} {sort_order.upper()}")
         
         try:
             cursor.execute(query, (quiz_id,))
             students_data = cursor.fetchall()
-            print(f"DEBUG: Successfully retrieved {len(students_data)} records")
         except Exception as db_error:
             print(f"DEBUG: Database error: {str(db_error)}")
             cursor.close()
@@ -3304,7 +3240,6 @@ def generate_report():
         connection.close()
         
         if not quiz:
-            print(f"DEBUG: Quiz {quiz_id} not found")
             return jsonify({'success': False, 'message': 'Quiz not found'}), 404
         
         # Create CSV in memory
@@ -3405,8 +3340,6 @@ def generate_report():
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         filename = f"quiz_report_{quiz_id}_sorted_by_{sort_field}_{timestamp}.csv"
         
-        print(f"DEBUG: Report generated successfully, size: {len(csv_data)} bytes")
-        print(f"DEBUG: File will be: {filename}")
         
         return Response(
             csv_data,
@@ -3433,8 +3366,6 @@ def generate_report_simple():
         from io import StringIO
         from flask import Response, jsonify
         
-        print("=" * 60)
-        print("SIMPLE REPORT: Starting")
         
         # Get quiz_id
         data = request.get_json()
@@ -3442,7 +3373,6 @@ def generate_report_simple():
             return jsonify({'success': False, 'message': 'No data'}), 400
         
         quiz_id = data.get('quiz_id')
-        print(f"SIMPLE REPORT: Quiz ID: {quiz_id}")
         
         if not quiz_id:
             return jsonify({'success': False, 'message': 'Need quiz_id'}), 400
@@ -3462,13 +3392,10 @@ def generate_report_simple():
             WHERE sqa.quiz_id = %s
             ORDER BY s.last_name ASC, s.first_name ASC
         """
-        print(f"SIMPLE REPORT: Executing: {simple_query}")
-        print(f"SIMPLE REPORT: With param: ({quiz_id},)")
         
         cursor.execute(simple_query, (quiz_id,))
         results = cursor.fetchall()
         
-        print(f"SIMPLE REPORT: Got {len(results)} rows")
         
         cursor.close()
         connection.close()
@@ -3667,7 +3594,6 @@ def generate_excel_report():
         quiz_id = data.get('quiz_id')
         filters = data.get('filters', {})
         
-        print(f"DEBUG: Starting Excel report generation for quiz_id: {quiz_id}")
         
         if not quiz_id:
             return jsonify({'success': False, 'message': 'Quiz ID is required'}), 400
@@ -3718,7 +3644,6 @@ def generate_excel_report():
             ORDER BY {db_sort_field} {db_sort_order}, s.last_name ASC, s.first_name ASC
         """
         
-        print(f"DEBUG: Excel query: {query}")
         
         cursor.execute(query, (quiz_id,))
         students_data = cursor.fetchall()
@@ -3835,7 +3760,6 @@ def generate_excel_report():
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         filename = f"quiz_report_{quiz_id}_{timestamp}.xlsx"
         
-        print(f"DEBUG: Excel report generated successfully")
         
         return send_file(
             output,
@@ -4039,9 +3963,6 @@ def download_report(quiz_id):
 @app.route('/api/add_students_simple', methods=['POST'])
 def add_students_simple():
     """SUPER SIMPLE - FIXED VERSION"""
-    print("\n" + "="*60)
-    print("ADD_STUDENTS_SIMPLE - FIXED VERSION")
-    print("="*60)
     
     try:
         # 1. Get data
@@ -4052,8 +3973,6 @@ def add_students_simple():
         quiz_id = data.get('quiz_id')
         students = data.get('students', [])
         
-        print(f"Quiz ID: {quiz_id}")
-        print(f"Students count: {len(students)}")
         
         if not quiz_id:
             return jsonify({'success': False, 'message': 'No quiz ID'}), 400
@@ -4066,7 +3985,6 @@ def add_students_simple():
         if not connection:
             return jsonify({'success': False, 'message': 'Database error'}), 500
         
-        print("Database connected")
         
         cursor = connection.cursor(dictionary=True)
         
@@ -4079,7 +3997,6 @@ def add_students_simple():
             connection.close()
             return jsonify({'success': False, 'message': 'Quiz not found'}), 404
         
-        print(f"Quiz exists: {quiz_id}")
         
         added_count = 0
         errors = []
@@ -4093,11 +4010,15 @@ def add_students_simple():
                 section = student_data.get('section', 'Default').strip()
                 grade_level = int(student_data.get('grade_level', 7))
                 
-                print(f"Processing: {lrn} - {first_name} {last_name}")
                 
                 # Skip if missing data
                 if not lrn or not first_name or not last_name:
                     errors.append(f"Missing data: {lrn}")
+                    continue
+
+                # Skip LRNs that Excel shortened; saving them would store a wrong LRN
+                if EXCEL_SHORT_NUMBER.match(lrn):
+                    errors.append(f"LRN changed by Excel: {lrn}")
                     continue
                 
                 # A. INSERT OR GET STUDENT
@@ -4108,7 +4029,6 @@ def add_students_simple():
                         VALUES (%s, %s, %s, %s, %s, 'active')
                     """, (lrn, first_name, last_name, grade_level, section))
                     student_id = cursor.lastrowid
-                    print(f"  New student created: {student_id}")
                 except:
                     # Student exists - get ID
                     cursor.execute("SELECT student_id FROM students WHERE lrn = %s", (lrn,))
@@ -4127,7 +4047,6 @@ def add_students_simple():
                 """, (quiz_id, student_id))
                 
                 if cursor.fetchone():
-                    print(f"  Already registered")
                     continue
                 
                 # C. REGISTER FOR QUIZ
@@ -4137,7 +4056,6 @@ def add_students_simple():
                 """, (quiz_id, student_id))
                 
                 added_count += 1
-                print(f"  Registered successfully")  # REMOVED EMOJI
                 
             except Exception as e:
                 error_msg = f"Error with {lrn}: {str(e)}"
@@ -4154,10 +4072,8 @@ def add_students_simple():
         cursor.close()
         connection.close()
         
-        print(f"\nResults: Added {added_count}, Total: {total}")
         if errors:
             print(f"Errors: {len(errors)}")
-        print("="*60)
         
         return jsonify({
             'success': True,
@@ -4175,7 +4091,6 @@ def add_students_simple():
 @app.route('/api/check_db', methods=['GET'])
 def check_db():
     """Check if database is working"""
-    print("\n=== CHECKING DATABASE ===")
     
     connection = get_db_connection()
     if not connection:
@@ -4218,7 +4133,6 @@ def check_db():
 app.route('/api/check_quiz_students/<int:quiz_id>', methods=['GET'])
 def check_quiz_students(quiz_id):
     """Check which students are registered for a quiz"""
-    print(f"\nChecking students for quiz {quiz_id}")
     
     connection = get_db_connection()
     if not connection:
@@ -4292,7 +4206,6 @@ def get_deleted_quizzes():
         
         quizzes = cursor.fetchall()
         
-        print(f"DEBUG: Found {len(quizzes)} quizzes in trash bin (is_deleted=1)")
         
         cursor.close()
         conn.close()
@@ -4342,7 +4255,6 @@ def soft_delete_quiz(quiz_id):
             conn.close()
             return jsonify({"success": True, "message": "Quiz is already in trash bin"})
         
-        print(f"DEBUG: Moving quiz to trash: {quiz_id} - {quiz_title}")
         
         # First, ensure any active sessions are ended
         cursor.execute("""
@@ -4424,9 +4336,6 @@ def delete_quiz_permanent(quiz_id):
                 "message": "Quiz not found in trash or access denied"
             }), 404
         
-        print(f"DEBUG: COMPLETE deletion of quiz {quiz_id} - '{quiz['quiz_title']}'")
-        print(f"DEBUG: Subject: {quiz.get('subject_name', 'N/A')} (ID: {quiz['subject_id']})")
-        print(f"DEBUG: Section: {quiz.get('section_name', 'N/A')} (ID: {quiz['section_id']})")
         
         # Store IDs for complete cleanup
         subject_id = quiz['subject_id']
@@ -4440,7 +4349,6 @@ def delete_quiz_permanent(quiz_id):
         """, (quiz_id,))
         quiz_student_ids = [row['student_id'] for row in cursor.fetchall()]
         
-        print(f"DEBUG: Found {len(quiz_student_ids)} students who attempted this quiz")
         
         # 3. Get question IDs
         cursor.execute("SELECT question_id FROM quiz_questions WHERE quiz_id = %s", (quiz_id,))
@@ -4455,44 +4363,36 @@ def delete_quiz_permanent(quiz_id):
         if question_ids:
             placeholders = ','.join(['%s'] * len(question_ids))
             cursor.execute(f"DELETE FROM student_answers WHERE question_id IN ({placeholders})", question_ids)
-            print(f"DEBUG: Deleted {cursor.rowcount} student_answers")
         
         # B. Delete question_choices
         if question_ids:
             placeholders = ','.join(['%s'] * len(question_ids))
             cursor.execute(f"DELETE FROM question_choices WHERE question_id IN ({placeholders})", question_ids)
-            print(f"DEBUG: Deleted {cursor.rowcount} question_choices")
         
         # C. Delete question_answers
         if question_ids:
             placeholders = ','.join(['%s'] * len(question_ids))
             cursor.execute(f"DELETE FROM question_answers WHERE question_id IN ({placeholders})", question_ids)
-            print(f"DEBUG: Deleted {cursor.rowcount} question_answers")
         
         # D. Delete quiz_questions
         cursor.execute("DELETE FROM quiz_questions WHERE quiz_id = %s", (quiz_id,))
-        print(f"DEBUG: Deleted {cursor.rowcount} quiz_questions")
         
         # E. Delete student_quiz_attempts for this quiz
         cursor.execute("DELETE FROM student_quiz_attempts WHERE quiz_id = %s", (quiz_id,))
         attempts_deleted = cursor.rowcount
-        print(f"DEBUG: Deleted {attempts_deleted} student_quiz_attempts")
         
         # F. Delete quiz_sessions
         cursor.execute("DELETE FROM quiz_sessions WHERE quiz_id = %s", (quiz_id,))
-        print(f"DEBUG: Deleted {cursor.rowcount} quiz_sessions")
         
         # G. Try quiz_analytics
         try:
             cursor.execute("DELETE FROM quiz_analytics WHERE quiz_id = %s", (quiz_id,))
-            print(f"DEBUG: Deleted {cursor.rowcount} quiz_analytics records")
         except:
             print("DEBUG: quiz_analytics table doesn't exist")
         
         # H. Delete the quiz itself
         cursor.execute("DELETE FROM quizzes WHERE quiz_id = %s", (quiz_id,))
         quiz_deleted = cursor.rowcount
-        print(f"DEBUG: Deleted {quiz_deleted} quiz record")
         
         # 6. COMPLETE CLEANUP - DELETE ALL RELATED MASTER DATA
         
@@ -4518,7 +4418,6 @@ def delete_quiz_permanent(quiz_id):
                 placeholders = ','.join(['%s'] * len(students_to_delete))
                 cursor.execute(f"DELETE FROM students WHERE student_id IN ({placeholders})", students_to_delete)
                 cleanup_log.append(f"Deleted {len(students_to_delete)} students (quiz-only participants)")
-                print(f"DEBUG: Deleted {len(students_to_delete)} students")
             else:
                 cleanup_log.append("No quiz-only students to delete (students exist in other quizzes)")
         
@@ -4530,7 +4429,6 @@ def delete_quiz_permanent(quiz_id):
             if subject_used == 0:
                 cursor.execute("DELETE FROM subjects WHERE subject_id = %s", (subject_id,))
                 cleanup_log.append(f"Deleted subject: {quiz.get('subject_name', 'N/A')}")
-                print(f"DEBUG: Deleted subject ID {subject_id}")
             else:
                 cleanup_log.append(f"Subject '{quiz.get('subject_name', 'N/A')}' preserved (used in other quizzes)")
         
@@ -4542,7 +4440,6 @@ def delete_quiz_permanent(quiz_id):
             if section_used == 0:
                 cursor.execute("DELETE FROM sections WHERE section_id = %s", (section_id,))
                 cleanup_log.append(f"Deleted section: {quiz.get('section_name', 'N/A')}")
-                print(f"DEBUG: Deleted section ID {section_id}")
             else:
                 cleanup_log.append(f"Section '{quiz.get('section_name', 'N/A')}' preserved (used in other quizzes)")
         
@@ -4684,7 +4581,6 @@ def archive_quiz(quiz_id):
                 "message": "Cannot archive a quiz that's in trash. Restore it first."
             }), 400
         
-        print(f"DEBUG: Archiving quiz {quiz_id} - Current status: {quiz['quiz_status']}, is_deleted: {quiz['is_deleted']}")
         
         # 4. Archive the quiz - Set status='archived' but KEEP is_deleted=0
         cursor.execute("""
@@ -4763,7 +4659,6 @@ def get_archived_quizzes():
         
         quizzes = cursor.fetchall()
         
-        print(f"DEBUG: Found {len(quizzes)} archived quizzes (is_deleted=0)")
         
         cursor.close()
         connection.close()
@@ -5283,11 +5178,9 @@ def get_student_updates(quiz_id):
 @app.route('/api/student/check_registration', methods=['POST'])
 def check_student_registration():
     """Check if student is registered for quiz - FIXED VERSION"""
-    print("\n=== CHECKING STUDENT REGISTRATION ===")
     
     try:
         data = request.get_json()
-        print(f"Request data: {data}")
         
         if not data:
             return jsonify({'success': False, 'message': 'No data provided'}), 400
@@ -5296,7 +5189,6 @@ def check_student_registration():
         lrn = data.get('lrn', '').strip()
         section = data.get('section', '').strip()
         
-        print(f"Checking: Quiz {quiz_id}, LRN: {lrn}, Section: {section}")
         
         if not quiz_id or not lrn:
             return jsonify({'success': False, 'message': 'Quiz ID and LRN required'}), 400
@@ -5321,9 +5213,6 @@ def check_student_registration():
             connection.close()
             return jsonify({'success': False, 'message': 'Quiz not found'}), 404
         
-        print(f"Quiz found: {quiz.get('quiz_title')}")
-        print(f"Quiz section: {quiz.get('section_name')}")
-        print(f"Quiz grade: {quiz.get('grade_level')}")
         
         # 2. Check if student exists in students table (SIMPLIFIED - just check by LRN)
         cursor.execute("""
@@ -5333,7 +5222,6 @@ def check_student_registration():
         """, (lrn,))
         student = cursor.fetchone()
         
-        print(f"Student in database: {student}")
         
         if not student:
             # Student not in database at all
@@ -5353,7 +5241,6 @@ def check_student_registration():
         """, (quiz_id, student['student_id']))
         
         attempt = cursor.fetchone()
-        print(f"Quiz attempt found: {attempt}")
         
         cursor.close()
         connection.close()
@@ -5663,7 +5550,6 @@ def student_register():
         data = request.json
         cursor = connection.cursor(dictionary=True)
         
-        print(f"DEBUG: Registration data received: {data}")
         
         # Check if quiz exists and is active
         cursor.execute("SELECT quiz_status FROM quizzes WHERE quiz_id = %s", (data['quiz_id'],))
@@ -5686,7 +5572,6 @@ def student_register():
         student_id = None
         if existing_student:
             student_id = existing_student['student_id']
-            print(f"DEBUG: Student already exists with ID: {student_id}")
             
             # Update existing student information
             cursor.execute("""
@@ -5700,7 +5585,6 @@ def student_register():
                 data['section'],
                 student_id
             ))
-            print(f"DEBUG: Updated student {student_id}")
         else:
             # Create new student WITHOUT user_id
             cursor.execute("""
@@ -5714,7 +5598,6 @@ def student_register():
                 data['section']
             ))
             student_id = cursor.lastrowid
-            print(f"DEBUG: Created new student with ID: {student_id}")
         
         # Check if student is already registered for this quiz
         cursor.execute("""
@@ -5730,9 +5613,8 @@ def student_register():
                 INSERT INTO student_quiz_attempts (quiz_id, student_id, attempt_status, started_at)
                 VALUES (%s, %s, 'in_progress', NOW())
             """, (data['quiz_id'], student_id))
-            print(f"DEBUG: Registered student {student_id} for quiz {data['quiz_id']}")
         else:
-            print(f"DEBUG: Student {student_id} already registered for quiz {data['quiz_id']}")
+            pass
         
         connection.commit()
         cursor.close()
@@ -5805,8 +5687,6 @@ def student_submit_quiz():
         cursor.execute(questions_query, (quiz_id,))
         questions = cursor.fetchall()
         
-        print(f"DEBUG: Found {len(questions)} questions for quiz {quiz_id}")
-        print(f"DEBUG: First question: {questions[0] if questions else 'No questions'}")
         
         total_questions = len(questions)
         correct_count = 0
@@ -5819,10 +5699,6 @@ def student_submit_quiz():
             student_answer = str(answers.get(q_id, '')).strip()
             correct_answer = str(question['correct_answer'] or '').strip()
             
-            print(f"\nDEBUG: Question {q_id}")
-            print(f"  Student answer: '{student_answer}'")
-            print(f"  Correct answer: '{correct_answer}'")
-            print(f"  Question type: {question['question_type']}")
             
             is_correct = False
             
@@ -5849,7 +5725,6 @@ def student_submit_quiz():
             elif question['question_type'] == 'text' or question['question_type'] == 'short_answer':
                 is_correct = student_answer.lower() == correct_answer.lower()
             
-            print(f"  Is correct: {is_correct}")
             
             if is_correct:
                 correct_count += 1
@@ -5904,7 +5779,6 @@ def student_submit_quiz():
             'total_points': total_points
         }
         
-        print(f"DEBUG: Final results: {results}")
 
         return jsonify({"success": True, "results": results})
     
@@ -5945,6 +5819,9 @@ if __name__ == "__main__":
     print("=" * 50)
     print(f"Server running on: http://{local_ip}:5000")
     print(f"Students can access at: http://{local_ip}:5000/student/quiz/[quiz_id]")
+    if not load_settings().get("password_hash"):
+        print("WARNING: the teacher login is still admin/admin.")
+        print("         Set your own password with: .\\.venv-1\\Scripts\\python.exe set_password.py")
     print("=" * 50)
     
     # Run the app accessible on LAN

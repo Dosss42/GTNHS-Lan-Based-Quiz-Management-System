@@ -1214,6 +1214,11 @@
     align-items: center;
     gap: 6px;
     min-height: var(--control-height);
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
     font-size: var(--text-sm);
     font-weight: 600;
     color: var(--color-primary-hover);
@@ -1236,6 +1241,38 @@
     font-size: var(--text-sm);
     font-weight: 700;
     color: var(--color-text);
+}
+
+/* Rows skipped because Excel shortened the LRN */
+.csv-warning {
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-warning);
+    border-left-width: 4px;
+    border-radius: var(--radius-md);
+    background: var(--color-warning-soft);
+    font-size: var(--text-sm);
+    color: var(--color-text);
+}
+
+.csv-warning p {
+    margin: 0 0 var(--space-2);
+}
+
+.csv-warning-title {
+    font-weight: 700;
+    color: var(--color-warning);
+}
+
+.csv-warning-title i {
+    margin-right: 6px;
+}
+
+.csv-warning ul {
+    margin: 0;
+    padding-left: var(--space-5);
+    max-height: 120px;
+    overflow-y: auto;
 }
 
 .preview-box {

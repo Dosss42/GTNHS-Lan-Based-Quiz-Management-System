@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='create_quiz.css') }}">
 </head>
 <body class="app-page create-quiz-page">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <script src="{{ url_for('static', filename='js/sweetalert2.all.min.js') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -51,7 +52,7 @@
             <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Log out</span></button>
     </aside>
 
-    <main class="main-content">
+    <main class="main-content" id="main-content" tabindex="-1">
         <!-- Quiz setup pop-up (shown when the page opens) -->
         <div class="popup-overlay" id="popupOverlay">
             <div class="popup-form" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
@@ -161,7 +162,7 @@
 
                         <div id="txtImport" class="import-tab-content active">
                             <h4>Paste or upload your questions</h4>
-                            <textarea id="txtContent" class="import-textarea" rows="12" placeholder="Paste your questions here or upload a file...
+                            <textarea id="txtContent" class="import-textarea" aria-label="Questions to import" rows="12" placeholder="Paste your questions here or upload a file...
 
 Format example:
 [BEGINNER]
@@ -335,9 +336,9 @@ Answer: Process by which plants convert light energy into chemical energy"></tex
         function createChoice(questionId, index) {
             return `
                 <div class="choice-item">
-                    <input type="radio" name="${questionId}-choices" class="choice-radio">
-                    <input type="text" class="choice-input" placeholder="Choice ${index + 1}">
-                    <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark"></i></button>
+                    <input type="radio" name="${questionId}-choices" class="choice-radio" aria-label="Mark choice ${index + 1} as correct">
+                    <input type="text" class="choice-input" aria-label="Choice ${index + 1}" placeholder="Choice ${index + 1}">
+                    <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
             `;
         }
@@ -446,7 +447,7 @@ Answer: Process by which plants convert light energy into chemical energy"></tex
 
                     if (!actionsDiv.querySelector('.btn-template')) {
                         actionsDiv.insertAdjacentHTML('beforeend', `
-                            <button class="btn-secondary btn-template" onclick="downloadTemplate('txt')"><i class="fa-solid fa-download"></i> Download template</button>
+                            <button class="btn-secondary btn-template" onclick="downloadTemplate('txt')"><i class="fa-solid fa-download" aria-hidden="true"></i> Download template</button>
                         `);
                     }
                 }
@@ -718,9 +719,6 @@ function parseTxtQuestions() {
                             }
                         }
                         
-                        console.log(`DEBUG: Beginner question parsed:`);
-                        console.log(`  Question: "${questionText}"`);
-                        console.log(`  Answer: "${answerText}"`);
                     }
                     
                     currentQuestion = {
@@ -788,7 +786,6 @@ function parseTxtQuestions() {
             }
             
             // Debug log
-            console.log('Parsed questions:', parsedQuestions);
             
             if (parsedQuestions.length === 0) {
                 Swal.fire({
@@ -849,9 +846,9 @@ function renderQuestionsFromData(questionsArray) {
         let innerHTML = `
             <div class="question-header">
                 <div class="question-label">Question</div>
-                <button type="button" class="remove-question-btn" onclick="removeQuestion('${questionId}', '${lvl}')"><i class="fa-regular fa-trash-can"></i> Remove</button>
+                <button type="button" class="remove-question-btn" onclick="removeQuestion('${questionId}', '${lvl}')"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Remove</button>
             </div>
-            <textarea class="question-box" id="${questionId}-text" placeholder="Enter your question...">${escapeHtml(q.question)}</textarea>
+            <textarea class="question-box" aria-label="Question text" id="${questionId}-text" placeholder="Enter your question...">${escapeHtml(q.question)}</textarea>
             <div class="answer-label">Correct answer</div>
         `;
 
@@ -860,7 +857,6 @@ function renderQuestionsFromData(questionsArray) {
             const isTrue = answer === 'TRUE';
             const isFalse = answer === 'FALSE';
             
-            console.log(`DEBUG: Rendering beginner question - Answer: "${answer}", isTrue: ${isTrue}, isFalse: ${isFalse}`);
             
             innerHTML += `
                 <div class="true-false-buttons">
@@ -885,17 +881,17 @@ function renderQuestionsFromData(questionsArray) {
                 
                 innerHTML += `
                     <div class="choice-item">
-                        <input type="radio" name="${questionId}-choices" class="choice-radio" ${isCorrect ? 'checked' : ''}>
-                        <input type="text" class="choice-input" value="${escapeHtml(cText)}" placeholder="Choice ${k + 1}">
-                        <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark"></i></button>
+                        <input type="radio" name="${questionId}-choices" class="choice-radio" aria-label="Mark choice ${k + 1} as correct" ${isCorrect ? 'checked' : ''}>
+                        <input type="text" class="choice-input" aria-label="Choice ${k + 1}" value="${escapeHtml(cText)}" placeholder="Choice ${k + 1}">
+                        <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                     </div>
                 `;
             }
-            innerHTML += `</div><button type="button" class="add-choice-btn" onclick="addChoice('${questionId}')"><i class="fa-solid fa-plus"></i> Add choice</button>`;
+            innerHTML += `</div><button type="button" class="add-choice-btn" onclick="addChoice('${questionId}')"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add choice</button>`;
 
         } 
         else if (lvl === 'advance') {
-            innerHTML += `<input type="text" class="answer-input" value="${escapeHtml(q.answer || '')}" placeholder="Enter the correct answer...">`;
+            innerHTML += `<input type="text" class="answer-input" aria-label="Correct answer" value="${escapeHtml(q.answer || '')}" placeholder="Enter the correct answer...">`;
         }
 
         questionDiv.innerHTML = innerHTML;
@@ -918,7 +914,8 @@ function escapeHtml(text) {
     if (!text) return '';
     const div = document.createElement('div');
     div.textContent = text;
-    return div.innerHTML;
+    // Quotes too, so the text is also safe inside attributes like value="..."
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
 
         // --- Client-Side TXT Parser ---
@@ -1022,9 +1019,9 @@ function escapeHtml(text) {
         function createChoiceHTML(questionId, index, text, isChecked) {
             return `
                 <div class="choice-item">
-                    <input type="radio" name="${questionId}-choices" class="choice-radio" ${isChecked ? 'checked' : ''}>
-                    <input type="text" class="choice-input" value="${text}" placeholder="Choice ${index + 1}">
-                    <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark"></i></button>
+                    <input type="radio" name="${questionId}-choices" class="choice-radio" aria-label="Mark choice ${index + 1} as correct" ${isChecked ? 'checked' : ''}>
+                    <input type="text" class="choice-input" aria-label="Choice ${index + 1}" value="${text}" placeholder="Choice ${index + 1}">
+                    <button type="button" class="delete-button" onclick="removeChoice(this)" aria-label="Remove choice"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
             `;
         }
@@ -1044,9 +1041,9 @@ function escapeHtml(text) {
                 <div class="question-item" id="${questionId}">
                     <div class="question-header">
                         <div class="question-label">Question ${questionNum}</div>
-                        <button type="button" class="remove-question-btn" onclick="removeQuestion('${questionId}', '${level}')"><i class="fa-regular fa-trash-can"></i> Remove</button>
+                        <button type="button" class="remove-question-btn" onclick="removeQuestion('${questionId}', '${level}')"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Remove</button>
                     </div>
-                    <textarea class="question-box" id="${questionId}-text" name="${questionId}-text" placeholder="Enter your question..."></textarea>
+                    <textarea class="question-box" aria-label="Question text" id="${questionId}-text" name="${questionId}-text" placeholder="Enter your question..."></textarea>
                     <div class="answer-label">Correct answer</div>
             `;
 
@@ -1066,10 +1063,10 @@ function escapeHtml(text) {
                         ${createChoice(questionId, 2)}
                         ${createChoice(questionId, 3)}
                     </div>
-                    <button type="button" class="add-choice-btn" onclick="addChoice('${questionId}')"><i class="fa-solid fa-plus"></i> Add choice</button>
+                    <button type="button" class="add-choice-btn" onclick="addChoice('${questionId}')"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add choice</button>
                 `;
             } else {
-                questionHTML += `<input type="text" class="answer-input" placeholder="Enter the correct answer...">`;
+                questionHTML += `<input type="text" class="answer-input" aria-label="Correct answer" placeholder="Enter the correct answer...">`;
             }
 
             questionHTML += `</div>`;

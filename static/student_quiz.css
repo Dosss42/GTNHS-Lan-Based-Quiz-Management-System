@@ -406,6 +406,12 @@
     font-weight: 700;
 }
 
+/* Show the focus ring on the whole option when it's reached by keyboard */
+.option-item:has(input:focus-visible) {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
 .option-item input[type="radio"] {
     flex: none;
     width: 20px;

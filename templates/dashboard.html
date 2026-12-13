@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
 </head>
 <body class="app-page">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <script src="{{ url_for('static', filename='js/sweetalert2.all.min.js') }}"></script>
     <script src="{{ url_for('static', filename='js/qrcode.min.js') }}"></script>
@@ -51,11 +52,11 @@
             <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Log out</span></button>
     </aside>
 
-    <main class="main-content">
+    <main class="main-content" id="main-content" tabindex="-1">
         <div class="search-container">
             <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
             <input type="text" class="search-box" placeholder="Search quizzes, subjects, sections or topics..." aria-label="Search quizzes">
-            <button class="search-btn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <button class="search-btn" aria-label="Search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
         </div>
 
         <section class="overview-card">
@@ -172,7 +173,6 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            console.log('Dashboard page loaded');
             // Only load dashboard data if we're actually on the dashboard
             if (isOnDashboardPage()) {
                 loadDashboardData();
@@ -184,7 +184,6 @@
             // Check if current page is dashboard by URL
             const isDashboard = window.location.pathname === '/dashboard' || 
                                window.location.pathname === '/';
-            console.log('Is on dashboard page:', isDashboard, 'Path:', window.location.pathname);
             return isDashboard;
         }
 
@@ -199,7 +198,6 @@
                 button.addEventListener('click', function(e) {
                     e.preventDefault(); // Prevent form submission
                     const menu = this.value;
-                    console.log('Menu clicked:', menu);
                     
                     // Navigate directly to the pages
                     if (menu === 'dashboard') {
@@ -222,7 +220,6 @@
             // Also prevent the form from submitting
             document.getElementById('menuForm').addEventListener('submit', function(e) {
                 e.preventDefault();
-                console.log('Form submission prevented');
             });
         }
 
@@ -241,11 +238,9 @@ function setupEnhancedSearch() {
     const searchBtn = document.querySelector('.search-btn');
     
     if (!searchBox || !searchBtn) {
-        console.log('Search elements not found');
         return;
     }
     
-    console.log('Enhanced search initialized');
     
     // 1. Search on button click
     searchBtn.addEventListener('click', function() {
@@ -281,11 +276,10 @@ function setupEnhancedSearch() {
 }
 
 function performEnhancedSearch(searchTerm) {
-    console.log('Enhanced search for:', searchTerm);
     
     // Show loading in search button
     const searchBtn = document.querySelector('.search-btn');
-    searchBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+    searchBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>';
     searchBtn.disabled = true;
     
     // Show searching indicator
@@ -300,7 +294,6 @@ function performEnhancedSearch(searchTerm) {
             return response.json();
         })
         .then(data => {
-            console.log('Search results:', data);
             
             if (data.success) {
                 // Display search results BELOW search bar
@@ -316,7 +309,7 @@ function performEnhancedSearch(searchTerm) {
         .finally(() => {
             // Restore search button
             const searchBtn = document.querySelector('.search-btn');
-            searchBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i>';
+            searchBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>';
             searchBtn.disabled = false;
         });
 }
@@ -382,6 +375,8 @@ function displayEnhancedSearchResults(quizzes, searchTerm) {
     quizzes.forEach(quiz => {
         const resultItem = document.createElement('div');
         resultItem.className = 'search-result-item';
+        resultItem.setAttribute('role', 'button');
+        resultItem.tabIndex = 0; // reachable by keyboard
         resultItem.onclick = function() {
             goToSessionPage(searchTerm, quiz.quiz_id);
         };
@@ -406,7 +401,7 @@ function displayEnhancedSearchResults(quizzes, searchTerm) {
                     <div class="result-meta">
                         <span>Code: ${quiz.quiz_code || 'N/A'}</span>
                         <span>Created: ${quiz.date_created || 'N/A'}</span>
-                        <span><i class="fa-solid fa-users"></i> ${quiz.student_count || 0} students</span>
+                        <span><i class="fa-solid fa-users" aria-hidden="true"></i> ${quiz.student_count || 0} students</span>
                     </div>
                 </div>
                 <div>
@@ -425,7 +420,7 @@ function displayEnhancedSearchResults(quizzes, searchTerm) {
     footer.className = 'search-results-footer';
     footer.innerHTML = `
         <button onclick="goToSessionPage('${searchTerm}')" class="ui-btn ui-btn--primary ui-btn--block">
-            <i class="fa-solid fa-display"></i> View All Results in Session Page
+            <i class="fa-solid fa-display" aria-hidden="true"></i> View All Results in Session Page
         </button>
     `;
     resultsContainer.appendChild(footer);
@@ -458,7 +453,7 @@ function showNoResults(searchTerm) {
     const noResults = document.createElement('div');
     noResults.className = 'search-no-results';
     noResults.innerHTML = `
-        <div class="search-empty-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+        <div class="search-empty-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>
         <div class="search-empty-title">No results found</div>
         <div class="search-panel-hint">
             No quizzes found for "<strong>${searchTerm}</strong>"
@@ -489,7 +484,7 @@ function showSearchError(message) {
     const errorDiv = document.createElement('div');
     errorDiv.className = 'search-error';
     errorDiv.innerHTML = `
-        <div class="search-error-title"><i class="fa-solid fa-triangle-exclamation"></i> Search Error</div>
+        <div class="search-error-title"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Search Error</div>
         <div class="search-error-message">${message}</div>
         <button onclick="clearSearchResults()" class="ui-btn ui-btn--danger ui-btn--sm">
             Dismiss
@@ -535,7 +530,6 @@ function goToSessionPage(searchTerm, quizId = null) {
         url += `?highlight=${quizId}`;
     }
     
-    console.log('Navigating to:', url);
     window.location.href = url;
 }
 
@@ -595,32 +589,27 @@ document.head.appendChild(searchStyles);
 
 
 function loadDashboardData() {
-    console.log('Loading dashboard data...');
     
     // Test basic API first
     fetch('/api/test')
         .then(response => {
-            console.log('Test API response:', response.status, response.statusText);
             if (!response.ok) {
                 throw new Error(`Test API failed: ${response.status} ${response.statusText}`);
             }
             return response.json();
         })
         .then(testData => {
-            console.log('Test API success:', testData);
             
             // Now try the dashboard API
             return fetch('/api/dashboard/data');
         })
         .then(response => {
-            console.log('Dashboard API response:', response.status, response.statusText);
             if (!response.ok) {
                 throw new Error(`Dashboard API failed: ${response.status} ${response.statusText}`);
             }
             return response.json();
         })
         .then(data => {
-            console.log('Dashboard data received:', data);
             
             if (data.success === false) {
                 console.error('API returned error:', data.message);
@@ -630,7 +619,6 @@ function loadDashboardData() {
             
             // Data is valid, update the UI
             updateDashboardUI(data);
-            console.log('Dashboard updated successfully');
             
         })
         .catch(error => {
@@ -689,7 +677,7 @@ function loadDashboardData() {
             if (sessions.length === 0) {
                 container.innerHTML = `
                     <div class="empty-state">
-                        <div class="empty-state-icon"><i class="fa-solid fa-tower-broadcast"></i></div>
+                        <div class="empty-state-icon"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i></div>
                         <div class="empty-state-title">No active sessions</div>
                         <div class="empty-state-text">
                             Start a quiz session to see it here
@@ -702,8 +690,8 @@ function loadDashboardData() {
             let html = '';
             sessions.forEach(session => {
                 html += `
-                    <div class="session-item list-item" onclick="viewSessionDetails(${session.session_id})">
-                        <div class="item-icon"><i class="fa-solid fa-display"></i></div>
+                    <div class="session-item list-item" role="button" tabindex="0" onclick="viewSessionDetails(${session.session_id})">
+                        <div class="item-icon"><i class="fa-solid fa-display" aria-hidden="true"></i></div>
                         <div class="item-main">
                             <div class="item-title">${escapeHtml(session.quiz_title || 'Untitled Quiz')}</div>
                             <div class="item-meta">
@@ -725,7 +713,7 @@ function loadDashboardData() {
             if (quizzes.length === 0) {
                 container.innerHTML = `
                     <div class="empty-state">
-                        <div class="empty-state-icon"><i class="fa-solid fa-file-pen"></i></div>
+                        <div class="empty-state-icon"><i class="fa-solid fa-file-pen" aria-hidden="true"></i></div>
                         <div class="empty-state-title">No quizzes available</div>
                         <div class="empty-state-text">
                             Create your first quiz to get started
@@ -738,8 +726,8 @@ function loadDashboardData() {
             let html = '';
             quizzes.forEach(quiz => {
                 html += `
-                    <div class="qr-item list-item" onclick="generateQRCode(${quiz.quiz_id})">
-                        <div class="item-icon"><i class="fa-solid fa-qrcode"></i></div>
+                    <div class="qr-item list-item" role="button" tabindex="0" onclick="generateQRCode(${quiz.quiz_id})">
+                        <div class="item-icon"><i class="fa-solid fa-qrcode" aria-hidden="true"></i></div>
                         <div class="item-main">
                             <div class="item-title">${escapeHtml(quiz.quiz_title || 'Untitled Quiz')}</div>
                             <div class="item-meta">
@@ -749,7 +737,7 @@ function loadDashboardData() {
                                 Created: ${quiz.created_at ? formatDate(quiz.created_at) : 'Recently'}
                             </div>
                         </div>
-                        <span class="item-action">View QR <i class="fa-solid fa-chevron-right"></i></span>
+                        <span class="item-action">View QR <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
                     </div>
                 `;
             });
@@ -762,7 +750,7 @@ function loadDashboardData() {
             if (!participants || participants.length === 0) {
                 container.innerHTML = `
                     <div class="empty-state">
-                        <div class="empty-state-icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="empty-state-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
                         <div class="empty-state-title">No recent participants</div>
                         <div class="empty-state-text">
                             Students will appear here after joining quizzes
@@ -782,8 +770,8 @@ function loadDashboardData() {
                 const section = escapeHtml(participant.section || 'N/A');
                 
                 html += `
-                    <div class="participant-item list-item" onclick="viewStudentDetails('${studentId}')">
-                        <div class="item-avatar"><i class="fa-solid fa-user"></i></div>
+                    <div class="participant-item list-item" role="button" tabindex="0" onclick="viewStudentDetails('${studentId}')">
+                        <div class="item-avatar"><i class="fa-solid fa-user" aria-hidden="true"></i></div>
                         <div class="item-main">
                             <div class="item-title">${firstName} ${lastName}</div>
                             <div class="item-meta">
@@ -802,7 +790,7 @@ function loadDashboardData() {
             if (!students || students.length === 0) {
                 container.innerHTML = `
                     <div class="empty-state">
-                        <div class="empty-state-icon"><i class="fa-solid fa-trophy"></i></div>
+                        <div class="empty-state-icon"><i class="fa-solid fa-trophy" aria-hidden="true"></i></div>
                         <div class="empty-state-title">No quiz results yet</div>
                         <div class="empty-state-text">
                             Students will appear here after completing quizzes
@@ -823,7 +811,7 @@ function loadDashboardData() {
                 const quizTitle = escapeHtml(student.quiz_title || 'Unknown Quiz');
                 
                 html += `
-                    <div class="top-student-card list-item" onclick="viewStudentResults(${student.student_id})">
+                    <div class="top-student-card list-item" role="button" tabindex="0" onclick="viewStudentResults(${student.student_id})">
                         <div class="student-rank rank-${index + 1}">${index + 1}</div>
                         <div class="item-main">
                             <div class="student-name">${firstName} ${lastName}</div>
@@ -984,7 +972,6 @@ function loadDashboardData() {
 
 
 function loadOngoingSessions() {
-    console.log('Loading ongoing sessions...');
     fetch('/api/dashboard/sessions')
         .then(response => response.json())
         .then(data => {
@@ -999,7 +986,6 @@ function loadOngoingSessions() {
 
 
 function loadRecentQuizzes() {
-    console.log('Loading recent quizzes...');
     fetch('/api/dashboard/recent-quizzes')
         .then(response => response.json())
         .then(data => {
@@ -1013,7 +999,6 @@ function loadRecentQuizzes() {
 }
 
 function loadRecentParticipants() {
-    console.log('Loading recent participants...');
     fetch('/api/dashboard/recent-participants')
         .then(response => response.json())
         .then(data => {
@@ -1028,7 +1013,6 @@ function loadRecentParticipants() {
 
 // Also update your loadDashboardData function to ensure it calls these initially
 function loadDashboardData() {
-    console.log('Loading dashboard data...');
     
     showLoading('Loading dashboard...');
     
@@ -1040,7 +1024,6 @@ function loadDashboardData() {
             return response.json();
         })
         .then(data => {
-            console.log('Dashboard data received:', data);
             
             if (data.success === false) {
                 throw new Error(data.message || 'Failed to load data');
@@ -1103,6 +1086,16 @@ function loadDashboardData() {
                 loadDashboardData();
             }
         }, 30000);
+
+        // Keyboard users open the clickable cards (role="button") with Enter or Space
+        document.addEventListener('keydown', function(e) {
+            const card = e.target;
+            if (!card.matches || !card.matches('[role="button"][tabindex="0"]')) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                card.click();
+            }
+        });
     </script>
 </body>
 </html>

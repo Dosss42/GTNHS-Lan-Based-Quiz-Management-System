@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='retrieval.css') }}">
 </head>
 <body class="app-page retrieval-page">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <script src="{{ url_for('static', filename='js/sweetalert2.all.min.js') }}"></script>
 
@@ -50,7 +51,7 @@
             <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Log out</span></button>
     </aside>
 
-    <main class="main-content">
+    <main class="main-content" id="main-content" tabindex="-1">
         <div class="content-box">
             <div class="page-header">
                 <div>
@@ -155,7 +156,6 @@ let deletedQuizzes = [];
 
 // Load all quizzes on page load
 document.addEventListener('DOMContentLoaded', function() {
-    console.log("Retrieval page loaded");
     
     // Add missing HTML elements if needed
     addMissingElements();
@@ -179,7 +179,7 @@ function addMissingElements() {
             const searchBox = document.createElement('div');
             searchBox.className = 'search-box';
             searchBox.innerHTML = `
-                <input type="text" class="search-input" id="searchBox" placeholder="Search archived quizzes...">
+                <input type="text" class="search-input" id="searchBox" placeholder="Search archived quizzes..." aria-label="Search archived quizzes">
             `;
             topControls.insertBefore(searchBox, topControls.firstChild);
         }
@@ -300,7 +300,6 @@ function loadArchivedQuizzes() {
     fetch('/api/get_archived_quizzes')
         .then(response => response.json())
         .then(data => {
-            console.log('Archived quizzes API response:', data);
             if (data.success) {
                 archivedQuizzes = data.quizzes || [];
                 
@@ -349,7 +348,6 @@ function loadArchivedQuizzes() {
 
 // FIXED: Handle both stats object and quizzes array
 function updateStatsFromServer(stats) {
-    console.log('Updating stats from server:', stats);
     
     // Safely update each element
     const elements = {
@@ -369,7 +367,6 @@ function updateStatsFromServer(stats) {
 
 // NEW FUNCTION: Calculate stats from quizzes array
 function updateStatsFromQuizzes(quizzes) {
-    console.log('Calculating stats from quizzes:', quizzes?.length || 0);
     
     if (!quizzes || !Array.isArray(quizzes)) {
         console.warn('No quizzes array provided for stats calculation');
@@ -593,10 +590,8 @@ function loadDeletedQuizzes() {
     fetch('/api/get_deleted_quizzes')
         .then(response => response.json())
         .then(data => {
-            console.log('Deleted quizzes response:', data);
             if (data.success) {
                 deletedQuizzes = data.quizzes || [];
-                console.log('Deleted quizzes count:', deletedQuizzes.length);
                 updateTrashStats();
                 displayDeletedQuizzes(deletedQuizzes);
             } else {
@@ -962,31 +957,6 @@ function logout() {
             }, 1200);
         }
     });
-}
-
-// Debug function to check API responses
-function debugCheckDatabase() {
-    console.log("=== DEBUG CHECK ===");
-    console.log("Fetching archived quizzes...");
-    
-    fetch('/api/get_archived_quizzes')
-        .then(response => response.json())
-        .then(data => {
-            console.log("Archived Quizzes API Response:", data);
-            console.log(`Success: ${data.success}`);
-            console.log(`Count: ${data.quizzes?.length || 0}`);
-            if (data.quizzes && data.quizzes.length > 0) {
-                console.log("Sample quiz:", {
-                    id: data.quizzes[0].quiz_id,
-                    title: data.quizzes[0].quiz_title,
-                    status: data.quizzes[0].quiz_status,
-                    is_deleted: data.quizzes[0].is_deleted
-                });
-            }
-        })
-        .catch(error => {
-            console.error("Debug fetch error:", error);
-        });
 }
 </script>
 </body>

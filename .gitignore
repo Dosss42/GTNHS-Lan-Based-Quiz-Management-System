@@ -1,0 +1,10 @@
+# Private settings: the secret key and the teacher password. Never upload these.
+instance/
+
+# Files Python makes automatically
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+.venv-1/

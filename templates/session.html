@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='session.css') }}">
 </head>
 <body class="app-page session-page">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <script src="{{ url_for('static', filename='js/sweetalert2.all.min.js') }}"></script>
     <script src="{{ url_for('static', filename='js/qrcode.min.js') }}"></script>
@@ -51,7 +52,7 @@
             <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Log out</span></button>
     </aside>
 
-    <main class="main-content">
+    <main class="main-content" id="main-content" tabindex="-1">
         <!-- Session list view -->
         <section class="session-container" id="sessionList">
             <div class="session-header">
@@ -144,7 +145,7 @@
                             <i class="fa-solid fa-file-export" aria-hidden="true"></i> Generate report
                         </button>
                         <button class="refresh-students-btn" onclick="refreshStudentData()" title="Refresh List" aria-label="Refresh student list">
-                            <i class="fa-solid fa-arrows-rotate"></i>
+                            <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -313,12 +314,15 @@
                             <button class="s-btn s-btn--primary" onclick="document.getElementById('csvFileInput').click()">
                                 <i class="fa-solid fa-folder-open" aria-hidden="true"></i> Browse files
                             </button>
-                            <a href="javascript:void(0);" onclick="downloadCSVTemplate()" class="template-link">
+                            <button type="button" onclick="downloadCSVTemplate()" class="template-link">
                                 <i class="fa-solid fa-download" aria-hidden="true"></i> Download template
-                            </a>
+                            </button>
                         </div>
                         <p id="selectedFileName"></p>
                     </div>
+
+                    <!-- Rows skipped because Excel shortened the LRN (filled by showCSVSkipped) -->
+                    <div id="csvLrnWarning" class="csv-warning" role="alert" style="display: none;"></div>
 
                     <div id="csvPreviewSection" style="display: none;">
                         <h4 class="preview-title">Preview (first 5 rows)</h4>
@@ -499,11 +503,9 @@
         
         startPolling() {
             if (this.isPolling) {
-                console.log('Polling already active');
                 return;
             }
             
-            console.log('Starting quiz polling...');
             this.isPolling = true;
             this.poll();
             
@@ -517,7 +519,6 @@
                 clearInterval(this.pollInterval);
                 this.pollInterval = null;
                 this.isPolling = false;
-                console.log('Polling stopped');
             }
         }
         
@@ -690,16 +691,16 @@
                 <td>
                     <div class="action-buttons-cell">
                         <button class="action-btn-small btn-view-small" onclick="event.stopPropagation(); viewQuizDetail(${quiz.quiz_id})" title="View Details">
-                            <i class="fa-solid fa-eye"></i> View
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i> View
                         </button>
                         <button class="action-btn-small btn-duplicate-small" onclick="event.stopPropagation(); duplicateQuiz(${quiz.quiz_id})" title="Duplicate Quiz">
-                            <i class="fa-solid fa-clone"></i> Duplicate
+                            <i class="fa-solid fa-clone" aria-hidden="true"></i> Duplicate
                         </button>
                         <button class="action-btn-small btn-edit-small" onclick="event.stopPropagation(); openEditQuiz(${quiz.quiz_id})" title="Edit Quiz">
-                            <i class="fa-solid fa-pen-to-square"></i> Edit
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit
                         </button>
                         <button class="action-btn-small btn-archive-small" onclick="event.stopPropagation(); archiveQuiz(${quiz.quiz_id})" title="Archive Quiz">
-                            <i class="fa-solid fa-box-archive"></i> Archive
+                            <i class="fa-solid fa-box-archive" aria-hidden="true"></i> Archive
                         </button>
                     </div>
                 </td>
@@ -764,16 +765,16 @@
                 <td>
                     <div class="action-buttons-cell">
                         <button class="action-btn-small btn-view-small" onclick="event.stopPropagation(); viewQuizDetail(${quiz.quiz_id})" title="View Details">
-                            <i class="fa-solid fa-eye"></i> View
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i> View
                         </button>
                         <button class="action-btn-small btn-duplicate-small" onclick="event.stopPropagation(); duplicateQuiz(${quiz.quiz_id})" title="Duplicate Quiz">
-                            <i class="fa-solid fa-clone"></i> Duplicate
+                            <i class="fa-solid fa-clone" aria-hidden="true"></i> Duplicate
                         </button>
                         <button class="action-btn-small btn-edit-small" onclick="event.stopPropagation(); openEditQuiz(${quiz.quiz_id})" title="Edit Quiz">
-                            <i class="fa-solid fa-pen-to-square"></i> Edit
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit
                         </button>
                         <button class="action-btn-small btn-archive-small" onclick="event.stopPropagation(); archiveQuiz(${quiz.quiz_id})" title="Archive Quiz">
-                            <i class="fa-solid fa-box-archive"></i> Archive
+                            <i class="fa-solid fa-box-archive" aria-hidden="true"></i> Archive
                         </button>
                     </div>
                 </td>
@@ -1272,7 +1273,8 @@
         if (csvPreview) csvPreview.style.display = 'none';
         const csvTable = document.getElementById('csvPreviewTable');
         if (csvTable) csvTable.innerHTML = '';
-        
+        showCSVSkipped([]);
+
         // Clear manual
         manualStudents = [];
         const lrnInput = document.getElementById('manualLRN');
@@ -1357,9 +1359,9 @@
                 
                 // Parse CSV - simple format: LRN,First Name,Last Name,Section
                 csvStudents = [];
+                const skipped = []; // rows whose LRN was shortened by Excel
                 const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
                 
-                console.log('CSV Headers:', headers);
                 
                 for (let i = 1; i < lines.length; i++) {
                     const cells = lines[i].split(',').map(c => c.trim());
@@ -1377,6 +1379,10 @@
                     const section = sectionIndex >= 0 ? cells[sectionIndex] : (currentQuiz.section_name || '');
                     
                     if (lrn && firstName && lastName) {
+                        if (isExcelShortenedLRN(lrn)) {
+                            skipped.push({ row: i + 1, lrn: lrn, name: `${firstName} ${lastName}` });
+                            continue;
+                        }
                         csvStudents.push({
                             lrn: lrn,
                             first_name: firstName,
@@ -1387,13 +1393,17 @@
                     }
                 }
                 
-                console.log('Parsed students:', csvStudents);
                 
+                showCSVSkipped(skipped);
+
                 if (csvStudents.length === 0) {
+                    // Hide any preview left from an earlier file
+                    const oldPreview = document.getElementById('csvPreviewSection');
+                    if (oldPreview) oldPreview.style.display = 'none';
                     showUploadMessage('No valid student data found in CSV', 'error');
                     return;
                 }
-                
+
                 showUploadMessage(`Found ${csvStudents.length} students in CSV`, 'success');
                 showCSVPreview(csvStudents);
                 
@@ -1404,6 +1414,35 @@
         };
         
         reader.readAsText(file, 'UTF-8');
+    }
+
+    // Excel shortens long numbers such as LRNs (123456789012 becomes 1.23457E+11)
+    // when it saves a CSV, and the real digits are lost
+    function isExcelShortenedLRN(lrn) {
+        return /^\d+(\.\d+)?e[+-]?\d+$/i.test(String(lrn).trim());
+    }
+
+    // Show which CSV rows were skipped because Excel shortened their LRN
+    function showCSVSkipped(skipped) {
+        const box = document.getElementById('csvLrnWarning');
+        if (!box) return;
+        if (!skipped || skipped.length === 0) {
+            box.style.display = 'none';
+            box.innerHTML = '';
+            return;
+        }
+        const rows = skipped.map(s =>
+            `<li>Row ${s.row}: ${escapeHtml(s.name)} (LRN shows as ${escapeHtml(s.lrn)})</li>`).join('');
+        box.innerHTML = `
+            <p class="csv-warning-title">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                ${skipped.length} ${skipped.length === 1 ? 'student was' : 'students were'} skipped
+            </p>
+            <p>Excel shortened these LRNs, so the full numbers are not in the file.
+               In the original Excel file, set the LRN column to <strong>Number with 0 decimal places</strong>
+               (or <strong>Text</strong>), check that the full LRNs show, then save the CSV again and choose it here.</p>
+            <ul>${rows}</ul>`;
+        box.style.display = 'block';
     }
 
     function showCSVPreview(students) {
@@ -1445,7 +1484,6 @@
     }
 
     function addManualStudent() {
-        console.log('=== MANUAL ADD STUDENT FUNCTION CALLED ===');
         
         // 1. Get input values - SIMPLE WAY
         const lrnInput = document.getElementById('manualLRN');
@@ -1453,11 +1491,6 @@
         const lastNameInput = document.getElementById('manualLastName');
         const sectionInput = document.getElementById('manualSection');
 
-        console.log('Input elements found:', {
-            lrn: !!lrnInput,
-            firstName: !!firstNameInput,
-            lastName: !!lastNameInput
-        });
         
         if (!lrnInput || !firstNameInput || !lastNameInput) {
             alert('Error: Form inputs not found!');
@@ -1470,11 +1503,15 @@
         // Use the section typed in the form (it starts filled with the quiz's section)
         const section = sectionInput ? sectionInput.value.trim() : (currentQuiz?.section_name || '');
 
-        console.log('Input values:', { lrn, firstName, lastName, section });
         
         // 2. Validation - SIMPLE
         if (!lrn) {
             alert('Please enter LRN!');
+            lrnInput.focus();
+            return;
+        }
+        if (isExcelShortenedLRN(lrn)) {
+            alert('This LRN was shortened by Excel (like 1.23457E+11). Please type the full LRN.');
             lrnInput.focus();
             return;
         }
@@ -1503,7 +1540,6 @@
             grade_level: currentQuiz?.grade_level || 7
         };
         
-        console.log('New student object:', newStudent);
         
         // 4. Add to array
         if (!manualStudents) {
@@ -1511,8 +1547,6 @@
         }
         
         manualStudents.push(newStudent);
-        console.log('Added to manualStudents array. Total:', manualStudents.length);
-        console.log('Array contents:', manualStudents);
         
         // 5. Clear form
         lrnInput.value = '';
@@ -1530,7 +1564,6 @@
     }
 
     function showManualPreview() {
-        console.log('Showing manual preview...');
         
         const previewDiv = document.getElementById('manualStudentsList');
         const countSpan = document.getElementById('manualStudentCount');
@@ -1583,13 +1616,11 @@
         }
         
         previewDiv.style.display = 'block';
-        console.log('Preview shown with', manualStudents.length, 'students');
     }
 
     function removeStudent(index) {
         if (manualStudents && index >= 0 && index < manualStudents.length) {
             const removed = manualStudents.splice(index, 1)[0];
-            console.log('Removed student:', removed);
             showManualPreview();
             showSimpleMessage(`Removed: ${removed.first_name} ${removed.last_name}`);
         }
@@ -1605,7 +1636,6 @@
     }
 
     function uploadAllManual() {
-        console.log('Uploading all manual students...');
         
         if (!manualStudents || manualStudents.length === 0) {
             alert('No students to upload!');
@@ -1676,7 +1706,6 @@
             return;
         }
         
-        console.log('Importing manual students:', manualStudents);
         uploadStudents(manualStudents);
     }
 
@@ -1703,7 +1732,6 @@
     }
 
     function uploadStudents(students) {
-        console.log('Adding students...');
         
         if (!currentQuiz) {
             alert('Please select a quiz first!');
@@ -1729,7 +1757,6 @@
         })
         .then(response => response.json())
         .then(data => {
-            console.log('Response:', data);
             Swal.close();
             
             if (data.success) {
@@ -1762,7 +1789,6 @@
     function forceRefreshStudentList() {
         if (!currentQuiz) return;
         
-        console.log('Force refreshing student list...');
         
         fetch(`/api/get_quiz_detail/${currentQuiz.quiz_id}`)
             .then(response => response.json())
@@ -1771,7 +1797,6 @@
                     currentQuiz.students = data.students || [];
                     populateStudents();
                     populateLeaderboard();
-                    console.log(`✅ Refreshed: ${currentQuiz.students.length} students`);
                     
                     // Also reload the quiz list
                     loadQuizzesFromDB();
@@ -1787,7 +1812,6 @@
     function refreshStudentList() {
         if (!currentQuiz) return;
         
-        console.log('Refreshing student list...');
         
         const tbody = document.getElementById('studentTableBody');
         if (tbody) {
@@ -1811,7 +1835,6 @@
                     populateStudents();
                     populateLeaderboard();
                     updateStudentCount();
-                    console.log(`✅ Refreshed: ${currentQuiz.students.length} students`);
                 } else {
                     console.error('Refresh failed:', data.message);
                     populateStudents();
@@ -2299,7 +2322,7 @@
                         Cancel
                     </button>
                     <button onclick="saveQuizEdit()" class="s-btn s-btn--primary">
-                        <i class="fa-solid fa-floppy-disk"></i> Save changes
+                        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save changes
                     </button>
                 </div>
             </div>
@@ -2395,7 +2418,6 @@
         const includeStudents = document.getElementById('simpleIncludeStudents')?.value || 'all';
         const sortBy = document.getElementById('simpleSortBy')?.value || 'last_name_asc';
         
-        console.log('Current quiz ID:', currentQuiz.quiz_id);
         
         // Parse sortBy value
         let sortField, sortOrder;
@@ -2422,9 +2444,6 @@
             sortOrder = 'asc';
         }
         
-        console.log('Generating Excel report for quiz:', currentQuiz.quiz_id);
-        console.log('Sorting by:', sortField, sortOrder);
-        console.log('Include students:', includeStudents);
         
         // Show progress
         const progress = document.getElementById('simpleReportProgress');
@@ -2457,7 +2476,6 @@
             })
         })
         .then(response => {
-            console.log('Response status:', response.status);
             
             if (!response.ok) {
                 return response.text().then(text => {
@@ -2477,7 +2495,6 @@
             
             // Check content type
             const contentType = response.headers.get('content-type') || '';
-            console.log('Content-Type:', contentType);
             
             // Handle Excel file
             if (contentType.includes('excel') || contentType.includes('spreadsheet') || 
@@ -2690,7 +2707,7 @@
         // Show subtle loading indicator
         const refreshBtn = document.querySelector('.refresh-students-btn');
         if (refreshBtn) {
-            refreshBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            refreshBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>';
         }
         
         fetch(`/api/get_quiz_detail/${currentQuiz.quiz_id}?_=${Date.now()}`)
@@ -2723,7 +2740,6 @@
                     
                     // Update UI if changes detected
                     if (statusChanged || newStudentAdded) {
-                        console.log('Student data changed - updating UI');
                         populateStudents();
                         populateLeaderboard();
                         
@@ -2736,13 +2752,13 @@
                 
                 // Reset refresh button
                 if (refreshBtn) {
-                    refreshBtn.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i>';
+                    refreshBtn.innerHTML = '<i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>';
                 }
             })
             .catch(error => {
                 console.error('Refresh error:', error);
                 if (refreshBtn) {
-                    refreshBtn.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i>';
+                    refreshBtn.innerHTML = '<i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>';
                 }
             });
     }
@@ -2804,7 +2820,8 @@
         if (!text) return '';
         const div = document.createElement('div');
         div.textContent = text;
-        return div.innerHTML;
+        // Quotes too, so the text is also safe inside attributes like value="..."
+        return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 
     // ==========================================
