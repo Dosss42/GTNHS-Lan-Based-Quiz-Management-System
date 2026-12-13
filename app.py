@@ -159,6 +159,12 @@ def retrieval():
     #     return redirect("/")
     return render_template("retrieval.html")
 
+@app.route("/quiz_record")
+def quiz_record():
+    if "username" not in session:
+        return redirect("/")
+    return render_template("quiz_record.html")
+
 @app.route("/menu_action", methods=["GET", "POST"])
 def menu_action():
     if "username" not in session:
@@ -174,6 +180,8 @@ def menu_action():
         return redirect(url_for("session_page"))
     elif selected_menu == "retrieval":
         return redirect(url_for("retrieval"))
+    elif selected_menu == "quiz_record":
+        return redirect(url_for("quiz_record"))
     
     return redirect(url_for("dashboard"))
 
@@ -4773,6 +4781,181 @@ def get_archived_quizzes():
         return jsonify({"success": False, "message": str(e)}), 500
     
     
+
+# ============================================
+# QUIZ RECORDS (results of completed quizzes)
+# ============================================
+
+def _record_status(attempt_status):
+    """Map a student_quiz_attempts status to the label the Quiz Records page shows"""
+    if attempt_status in ('completed', 'submitted', 'timed_out'):
+        return 'completed'
+    if attempt_status == 'in_progress':
+        return 'in-progress'
+    return 'not-started'
+
+
+def _format_seconds(seconds):
+    """Format a number of seconds as '3m 05s'"""
+    minutes, secs = divmod(int(seconds or 0), 60)
+    return f"{minutes}m {secs:02d}s" if minutes else f"{secs}s"
+
+
+@app.route("/api/get_quiz_records", methods=["GET"])
+def get_quiz_records():
+    """List the teacher's completed quizzes for the Quiz Records page"""
+    if "username" not in session:
+        return jsonify({"success": False, "message": "Not authenticated"}), 401
+
+    connection = get_db_connection()
+    if not connection:
+        return jsonify({"success": False, "message": "Database connection failed"}), 500
+
+    cursor = None
+    try:
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute("""
+            SELECT
+                q.quiz_id,
+                q.quiz_code,
+                q.quiz_title,
+                q.topic,
+                COALESCE(s.subject_name, 'No Subject') AS subject,
+                COALESCE(sec.section_name, 'No Section') AS section_name,
+                sec.grade_level,
+                DATE_FORMAT(q.created_at, '%Y-%m-%d') AS date_created,
+                (SELECT COUNT(DISTINCT sqa.student_id)
+                   FROM student_quiz_attempts sqa
+                  WHERE sqa.quiz_id = q.quiz_id) AS student_count
+            FROM quizzes q
+            LEFT JOIN subjects s ON q.subject_id = s.subject_id
+            LEFT JOIN sections sec ON q.section_id = sec.section_id
+            WHERE q.created_by = %s
+              AND q.quiz_status = 'completed'
+              AND q.is_deleted = 0
+            ORDER BY q.updated_at DESC, q.quiz_id DESC
+        """, (session.get('teacher_id', 1),))
+        records = cursor.fetchall()
+
+        return jsonify({"success": True, "records": records, "count": len(records)})
+
+    except Exception as e:
+        print(f"Error in get_quiz_records: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        if cursor:
+            cursor.close()
+        connection.close()
+
+
+@app.route("/api/get_quiz_record_detail/<int:quiz_id>", methods=["GET"])
+def get_quiz_record_detail(quiz_id):
+    """Quiz info, question counts and student results for one quiz record"""
+    if "username" not in session:
+        return jsonify({"success": False, "message": "Not authenticated"}), 401
+
+    connection = get_db_connection()
+    if not connection:
+        return jsonify({"success": False, "message": "Database connection failed"}), 500
+
+    cursor = None
+    try:
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute("""
+            SELECT
+                q.quiz_id,
+                q.topic,
+                q.quiz_status,
+                q.duration_minutes,
+                COALESCE(s.subject_name, 'No Subject') AS subject,
+                COALESCE(sec.section_name, 'No Section') AS section_name,
+                sec.grade_level,
+                DATE_FORMAT(q.created_at, '%Y-%m-%d %H:%i') AS date_created
+            FROM quizzes q
+            LEFT JOIN subjects s ON q.subject_id = s.subject_id
+            LEFT JOIN sections sec ON q.section_id = sec.section_id
+            WHERE q.quiz_id = %s AND q.created_by = %s AND q.is_deleted = 0
+        """, (quiz_id, session.get('teacher_id', 1)))
+        quiz = cursor.fetchone()
+
+        if not quiz:
+            return jsonify({"success": False, "message": "Quiz not found"}), 404
+
+        # Questions grouped by level (the page shows how many each level has)
+        cursor.execute("""
+            SELECT question_id, difficulty_level
+            FROM quiz_questions
+            WHERE quiz_id = %s
+            ORDER BY question_order, question_id
+        """, (quiz_id,))
+        level_names = {'easy': 'beginner', 'medium': 'intermediate', 'hard': 'advanced'}
+        questions = {'beginner': [], 'intermediate': [], 'advanced': []}
+        for row in cursor.fetchall():
+            questions[level_names.get(row['difficulty_level'], 'beginner')].append(row['question_id'])
+
+        # One row per attempt, highest score first (same order as the Session page)
+        cursor.execute("""
+            SELECT
+                COALESCE(st.lrn, CAST(sqa.student_id AS CHAR)) AS student_id,
+                COALESCE(st.first_name, '') AS first_name,
+                COALESCE(st.last_name, '') AS last_name,
+                sqa.attempt_status,
+                sqa.score,
+                sqa.time_taken_seconds
+            FROM student_quiz_attempts sqa
+            LEFT JOIN students st ON sqa.student_id = st.student_id
+            WHERE sqa.quiz_id = %s
+            ORDER BY sqa.score DESC, st.last_name, st.first_name
+        """, (quiz_id,))
+
+        students = []
+        stats = {'completed': 0, 'in_progress': 0, 'not_started': 0}
+        completed_scores = []
+        for row in cursor.fetchall():
+            status = _record_status(row['attempt_status'])
+            score = round(float(row['score'] or 0), 2)
+            if status == 'completed':
+                stats['completed'] += 1
+                completed_scores.append(score)
+            elif status == 'in-progress':
+                stats['in_progress'] += 1
+            else:
+                stats['not_started'] += 1
+            students.append({
+                'student_id': row['student_id'],
+                'first_name': row['first_name'],
+                'last_name': row['last_name'],
+                'status': status,
+                'score': score,
+                'time_taken': _format_seconds(row['time_taken_seconds']) if status == 'completed' else 'N/A'
+            })
+        stats['average_score'] = round(sum(completed_scores) / len(completed_scores), 1) if completed_scores else 0
+
+        return jsonify({
+            "success": True,
+            "quiz": {
+                "quiz_id": quiz['quiz_id'],
+                "section_name": quiz['section_name'],
+                "subject": quiz['subject'],
+                "topic": quiz['topic'],
+                "grade_level": quiz['grade_level'] if quiz['grade_level'] is not None else 'N/A',
+                "date_created": quiz['date_created'],
+                "duration": (quiz['duration_minutes'] or 0) * 60,
+                "status": quiz['quiz_status'] or ''
+            },
+            "questions": questions,
+            "students": students,
+            "stats": stats
+        })
+
+    except Exception as e:
+        print(f"Error in get_quiz_record_detail: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        if cursor:
+            cursor.close()
+        connection.close()
+
 
 @app.route("/api/unarchive_quiz/<int:quiz_id>", methods=["POST"])
 def unarchive_quiz(quiz_id):

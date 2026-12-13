@@ -41,6 +41,8 @@
                 <i class="fa-solid fa-plus" aria-hidden="true"></i><span>Create quiz</span></button>
             <button type="submit" name="menu" value="session" class="menu-item active" aria-current="page">
                 <i class="fa-solid fa-display" aria-hidden="true"></i><span>Session</span></button>
+            <button type="submit" name="menu" value="quiz_record" class="menu-item">
+                <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i><span>Quiz records</span></button>
             <button type="submit" name="menu" value="retrieval" class="menu-item">
                 <i class="fa-regular fa-file-zipper" aria-hidden="true"></i><span>Retrieval</span></button>
         </form>
@@ -1566,17 +1568,6 @@
         
         html += '</tbody></table></div>';
         
-        // Add upload button if not exists
-        if (!document.getElementById('uploadManualBtn')) {
-            html += `
-                <div class="preview-actions">
-                    <button id="uploadManualBtn" onclick="uploadAllManual()" class="s-btn s-btn--secondary s-btn--sm">
-                        <i class="fa-solid fa-upload"></i> Upload ${manualStudents.length} Students
-                    </button>
-                </div>
-            `;
-        }
-        
         const previewTable = document.getElementById('manualPreviewTable');
         if (previewTable) {
             previewTable.innerHTML = html;
@@ -1734,6 +1725,8 @@
                     text: message,
                     icon: 'success'
                 }).then(() => {
+                    // Close the add-students window so the same list can't be added twice
+                    closeUploadModal();
                     // Refresh the view
                     viewQuizDetail(currentQuiz.quiz_id);
                 });

@@ -311,7 +311,8 @@
         height: 36px;
     }
 
-    .app-page .logo-text small,
+    /* In the top bar the logo alone is enough; this leaves room for every menu item */
+    .app-page .logo-text,
     .app-page .nav-label {
         display: none;
     }
@@ -323,6 +324,8 @@
 
     .app-page .menu-item {
         width: auto;
+        gap: var(--space-2);
+        padding: 0 var(--space-2);
         white-space: nowrap;
     }
 
@@ -356,11 +359,37 @@
     }
 }
 
-@media (max-width: 640px) {
-    .app-page .logo-text {
-        display: none;
+/* Phones and small tablets: icon-only menu so every item fits without scrolling.
+   The labels stay in the page for screen readers. */
+@media (max-width: 767px) {
+    .app-page .sidebar {
+        gap: var(--space-1);
     }
 
+    .app-page .menu-item {
+        justify-content: center;
+        min-width: var(--control-height);
+        padding: 0;
+    }
+
+    .app-page .menu-item i {
+        font-size: 17px;
+    }
+
+    .app-page .menu-item span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+}
+
+@media (max-width: 640px) {
     .app-page .header-chip {
         display: none;
     }

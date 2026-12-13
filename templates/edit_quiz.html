@@ -38,6 +38,8 @@
                 <i class="fa-solid fa-plus" aria-hidden="true"></i><span>Create quiz</span></button>
             <button type="submit" name="menu" value="session" class="menu-item active" aria-current="page">
                 <i class="fa-solid fa-display" aria-hidden="true"></i><span>Session</span></button>
+            <button type="submit" name="menu" value="quiz_record" class="menu-item">
+                <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i><span>Quiz records</span></button>
             <button type="submit" name="menu" value="retrieval" class="menu-item">
                 <i class="fa-regular fa-file-zipper" aria-hidden="true"></i><span>Retrieval</span></button>
         </form>
@@ -818,7 +820,7 @@ Answer: Mitochondria`;
                 subject: quizData.subject,
                 topic: quizData.topic,
                 grade: quizData.grade,
-                duration: quizData.duration,
+                duration_minutes: Math.round(quizData.duration / 60), // the page keeps seconds; the server saves minutes
                 questions: []
             };
             
@@ -933,7 +935,7 @@ Answer: Mitochondria`;
                     
                     // Send request to update quiz
                     fetch(`/api/update_quiz/${quizId}`, {
-                        method: 'PUT',
+                        method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                             'Accept': 'application/json'

@@ -40,6 +40,8 @@
                 <i class="fa-solid fa-plus" aria-hidden="true"></i><span>Create quiz</span></button>
             <button type="submit" name="menu" value="session" class="menu-item">
                 <i class="fa-solid fa-display" aria-hidden="true"></i><span>Session</span></button>
+            <button type="submit" name="menu" value="quiz_record" class="menu-item">
+                <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i><span>Quiz records</span></button>
             <button type="submit" name="menu" value="retrieval" class="menu-item active" aria-current="page">
                 <i class="fa-regular fa-file-zipper" aria-hidden="true"></i><span>Retrieval</span></button>
         </form>
@@ -291,7 +293,10 @@ function loadArchivedQuizzes() {
             Loading archived quizzes...
         </div>
     `;
-    
+
+    // Keep the trash bin badge up to date without opening the trash
+    refreshTrashCount();
+
     fetch('/api/get_archived_quizzes')
         .then(response => response.json())
         .then(data => {
@@ -626,6 +631,21 @@ function loadDeletedQuizzes() {
         });
 }
 
+// Load only the trash bin count (used on page load and after changes)
+function refreshTrashCount() {
+    fetch('/api/get_deleted_quizzes')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                deletedQuizzes = data.quizzes || [];
+                updateTrashStats();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading trash count:', error);
+        });
+}
+
 function updateTrashStats() {
     const trashCount = document.getElementById('trashCount');
     const trashItemsCount = document.getElementById('trashItemsCount');
@@ -749,6 +769,11 @@ function retrieveFromTrash(quizId) {
 
 // Delete permanently from trash - UPDATED with better error handling
 function deletePermanentlyFromTrash(quizId, quizTitle) {
+    // The button only passes the id, so look the title up in the loaded trash list
+    if (!quizTitle) {
+        const trashed = deletedQuizzes.find(quiz => quiz.quiz_id === quizId);
+        quizTitle = (trashed && trashed.quiz_title) || 'Untitled Quiz';
+    }
     Swal.fire({
         title: 'Delete Everything?',
         html: `
