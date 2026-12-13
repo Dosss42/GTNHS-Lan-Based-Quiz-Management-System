@@ -903,11 +903,62 @@ function loadDashboardData() {
                 });
         }
 
+        // The clipboard API only works on HTTPS or localhost. Over the school LAN
+        // (http://192.168...) it is missing, so fall back to the older copy command.
+        function copyWithTextArea(text) {
+            const previousFocus = document.activeElement;
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.setAttribute('readonly', '');
+            textArea.style.position = 'fixed';
+            textArea.style.top = '0';
+            textArea.style.left = '0';
+            textArea.style.opacity = '0';
+            textArea.style.pointerEvents = 'none';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            textArea.setSelectionRange(0, text.length);
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (e) {
+                copied = false;
+            }
+            document.body.removeChild(textArea);
+            if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+            return copied;
+        }
+
+        function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text).catch(() => {
+                    if (!copyWithTextArea(text)) throw new Error('Copy failed');
+                });
+            }
+            return copyWithTextArea(text) ? Promise.resolve() : Promise.reject(new Error('Copy failed'));
+        }
+
+        function showManualCopy(url) {
+            Swal.fire({
+                title: 'Copy this link',
+                text: 'Press Ctrl+C to copy the selected link.',
+                input: 'text',
+                inputValue: url,
+                inputAttributes: { readonly: 'readonly', 'aria-label': 'Quiz URL' },
+                confirmButtonText: 'Done',
+                didOpen: () => {
+                    const input = Swal.getInput();
+                    if (input) input.select();
+                }
+            });
+        }
+
         function copyQuizUrl() {
             const urlElement = document.querySelector('#quizUrl a');
             if (urlElement) {
                 const url = urlElement.href;
-                navigator.clipboard.writeText(url).then(() => {
+                copyText(url).then(() => {
                     Swal.fire({
                         title: 'URL Copied!',
                         text: 'Quiz URL has been copied to clipboard',
@@ -915,6 +966,8 @@ function loadDashboardData() {
                         timer: 1500,
                         showConfirmButton: false
                     });
+                }).catch(() => {
+                    showManualCopy(url);
                 });
             }
         }

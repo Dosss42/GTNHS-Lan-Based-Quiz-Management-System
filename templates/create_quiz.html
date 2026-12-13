@@ -390,16 +390,85 @@ Answer: Process by which plants convert light energy into chemical energy"></tex
             return text.replace(/(^\w|\.\s+\w)/g, match => match.toUpperCase());
         }
 
+        // Fields whose first letter is capitalized while typing
+        const AUTO_CAP_FIELDS = '#sectionName, #subject, #topic, .question-box, .choice-input, .answer-input';
+
         function setupAutoCapitalization() {
             document.addEventListener('blur', function(e) {
                 if (e.target.classList.contains('question-box')) {
                     e.target.value = capitalizeSentences(e.target.value);
                 }
-                if (e.target.classList.contains('answer-input') || 
+                if (e.target.classList.contains('answer-input') ||
                     e.target.classList.contains('choice-input')) {
                     e.target.value = capitalizeFirstLetter(e.target.value);
                 }
             }, true);
+
+            // Capitalize as you type (same rules as above): the first letter of the
+            // field, and in the question box also the first letter after ". "
+            document.addEventListener('input', function(e) {
+                const field = e.target;
+                if (e.inputType !== 'insertText' || !e.data || e.data.length !== 1) return;
+                if (!field.matches || !field.matches(AUTO_CAP_FIELDS)) return;
+                const upper = e.data.toUpperCase();
+                if (upper === e.data) return; // not a lowercase letter
+                const pos = field.selectionStart;
+                if (!pos || field.value.charAt(pos - 1) !== e.data) return;
+                const before = field.value.slice(0, pos - 1);
+                const startsSentence = before === '' ||
+                    (field.classList.contains('question-box') && /\.\s+$/.test(before));
+                if (startsSentence) {
+                    field.setRangeText(upper, pos - 1, pos, 'end');
+                }
+            });
+        }
+
+        // Enter moves to the next field, left to right and down to the end.
+        // In the setup window, Enter on the last field creates the quiz.
+        // Shift+Enter still starts a new line in a question.
+        const SETUP_FIELDS = '#sectionName, #gradeLevel, #subject, #topic, #quizDuration, #customDuration';
+        const QUESTION_FIELDS = '.question-box, .choice-input, .answer-input';
+
+        function setupEnterToNextField() {
+            document.addEventListener('keydown', function(e) {
+                if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+                const field = e.target;
+                if (!field.matches) return;
+                const inSetup = field.matches(SETUP_FIELDS);
+                if (!inSetup && !field.matches(QUESTION_FIELDS)) return;
+                e.preventDefault();
+
+                const fields = [...document.querySelectorAll(inSetup ? SETUP_FIELDS : QUESTION_FIELDS)]
+                    .filter(f => !f.disabled && f.getClientRects().length > 0); // visible fields only
+                const next = fields[fields.indexOf(field) + 1];
+                if (next) {
+                    focusField(next, !inSetup);
+                } else if (inSetup) {
+                    const createBtn = document.querySelector('.popup-body .submit-button');
+                    if (createBtn) createBtn.click();
+                }
+            });
+        }
+
+        // Focus a field with the cursor at the end of its text. For question fields,
+        // scroll it to the middle if it's near the edge or behind the Save button.
+        function focusField(field, keepInView) {
+            field.focus({ preventScroll: keepInView });
+            try {
+                field.setSelectionRange(field.value.length, field.value.length);
+            } catch (err) {
+                // drop-downs and number fields have no text cursor
+            }
+            if (keepInView) {
+                const box = field.getBoundingClientRect();
+                const footer = document.querySelector('#saveQuizBtn.active, .save-quiz-footer');
+                const footerTop = footer ? footer.getBoundingClientRect().top : window.innerHeight;
+                const bottom = Math.min(window.innerHeight, footerTop) - 16;
+                if (box.top < 96 || box.bottom > bottom) {
+                    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    field.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+                }
+            }
         }
 
         // ==========================================
@@ -431,7 +500,8 @@ Answer: Process by which plants convert light energy into chemical energy"></tex
             }
             
             setupAutoCapitalization();
-            
+            setupEnterToNextField();
+
             // Inject "Download Template" button into Import Modal if needed
             injectDownloadTemplateButton();
         };
